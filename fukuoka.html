@@ -69,6 +69,12 @@ details[open] summary{border-bottom:1px dashed var(--line)}
 .price{text-align:right;white-space:nowrap;font-size:13px}
 .krw{display:block;color:var(--mute);font-size:12px}
 .score{margin-left:4px}
+.x{border:0;background:none;color:var(--mute);font-size:17px;line-height:1;padding:0 2px 0 8px;cursor:pointer;vertical-align:-1px}
+.x:hover{color:var(--red)}
+.day li{display:flex;align-items:flex-start;gap:4px}.day li .t{flex:1}
+.offrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #efe8da;font-size:14px}
+.offrow:last-child{border-bottom:0}
+.offrow button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:4px;font:inherit;font-size:13px;padding:2px 10px;cursor:pointer}
 footer{margin-top:40px;font-size:12px;color:var(--mute)}
 </style>
 </head>
@@ -84,6 +90,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
 </header>
 <div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름 → 구글맵(평점) · 숙소 이름 → 아고다</div>
 <label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="950"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
+<div class="sub" id="sync"></div>
 
 <section>
   <div class="sh"><b class="serif">항공</b><i>航空</i></div>
@@ -122,13 +129,12 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   <div class="sh"><b class="serif">먹거리</b><i>食</i></div>
   <p class="sub" style="margin:-4px 0 12px">숫자는 타베로그(일본 1위 맛집 사이트) 점수. 3.5 이상이면 현지 맛집, <span class="tag b">백명점</span>은 장르별 전국 100곳. 구글맵은 4.0 이상 + 리뷰 수백 개면 OK.</p>
   <div id="food"></div>
-  <div class="card">
-    <b>뺀 곳</b>
-    <div class="out"><s>이치란 본점</s> 전국 체인, 관광객 위주</div>
-    <div class="out"><s>원조 멘타이쥬</s> 관광객 줄이 길고 가성비 낮음</div>
-    <div class="out"><s>캐널시티</s> 관광객용 오래된 쇼핑몰</div>
-    <div class="out"><s>나카스 야타이</s> 관광객 가격 → 야경 산책만</div>
-  </div>
+</section>
+
+<section>
+  <div class="sh"><b class="serif">뺀 것</b><i>除外</i></div>
+  <p class="sub" style="margin:-4px 0 10px">항목 오른쪽 × 를 누르면 여기로 와요. ↩ 를 누르면 다시 들어가요. 둘이 같이 봐요(비밀번호 없음).</p>
+  <div class="card" id="offs"></div>
 </section>
 
 <section>
@@ -147,7 +153,6 @@ const $ = id => document.getElementById(id);
 
 // 엔 → 원: 가격 글자 안의 금액(엔·~ 앞 숫자)만 환율로 바꾼다 ("2,000~3,000엔" → "19,000~28,500원")
 const rateEl = $('rate');
-rateEl.value = localStorage.getItem('fkRate') || 950;
 let R = 950;
 const krw = y => /엔/.test(y) ? y.replace(/\d[\d,]*(?=엔|~)/g, n => (Math.round(+n.replace(/,/g, '') * R / 100 / 100) * 100).toLocaleString('ko-KR')).replace(/엔/g, '원') : '';
 const price = y => `<span class="price">${y}<span class="krw" data-y="${y}"></span></span>`;
@@ -174,69 +179,91 @@ const ryokan = [
   [4, '타 리큐', '御宿 田 離宮 由布院', '역에서 걸어서 10분 · 전 객실 노천탕 · 특별한 날용', '1실 약 50,000엔~', '', 'oyado-den-rikyu-h85363724/hotel/yufu-jp'],
   [3, '카메노이 벳소', '亀の井別荘 由布院', '유후인 대표 명가 · 고급', '1실 약 114,300엔~', '', ''],
 ];
-const place = inDay => ([s, ko, jp, note, y, t, path]) =>
-  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span>${price(y)}</div><div class="sub">${note}</div></div>`;
-$('hotels').innerHTML = hotels.map(place('2027-01-21')).join('');
-$('ryokan').innerHTML = ryokan.map(place('2027-01-22')).join('');
+const place = (inDay, pre) => ([s, ko, jp, note, y, t, path]) =>
+  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}</div></div>`;
 
 // [요일, 날짜, 제목, [[별, 할 일, 태그]], 잠자는 곳]
 const days = [
-  ['목', '1.21', '도착 · 하카타', [[5, '라멘 점심 (겐키잇파이 or 잇소우)'], [3, '쿠시다 신사 + 하카타 옛 동네 산책'], [5, '모츠나베 저녁 (미야모토)', '예약'], [4, '나카스 강변 야경 ♥']], '하카타 호텔'],
+  ['목', '1.21', '도착 · 하카타', [[5, '라멘 점심 (나가하마야 or 세츠짱)'], [3, '쿠시다 신사 + 하카타 옛 동네 산책'], [2, '캐널시티 구경 + 분수쇼 (관광객용 오래된 쇼핑몰)'], [5, '모츠나베 저녁 (미야모토)', '예약'], [4, '나카스 강변 야경 ♥'], [3, '2차 야키토리 (신비데 본점)'], [3, '나카스 야타이 포장마차 (관광객 가격)']], '하카타 호텔'],
   ['금', '1.22', '유후인 · 료칸 1박', [[0, '하카타 → 유후인 고속버스 약 2시간', '예약'], [5, '유노쓰보 거리 간식 산책 ♥'], [4, '점심 분고규 덮밥 (유노타케안)'], [5, '료칸 온천 + 가이세키 저녁 ♥']], '유후인 료칸'],
-  ['토', '1.23', '유후인 → 하카타 시내', [[4, '긴린코 호수 아침 물안개 (료칸 묵어야 볼 수 있음)'], [0, '점심 무렵 하카타 복귀'], [4, '텐진 쇼핑 (드럭스토어, 지하상가)'], [4, '모모치 해변 일몰 + 후쿠오카 타워 ♥'], [5, '야키니꾸 저녁 (칸테키 or 겐)', '예약']], '하카타 호텔'],
-  ['일', '1.24', '다자이후 · 야나가와', [[5, '다자이후 텐만구 + 우메가에모치 ♥'], [4, '장어 세이로무시 점심 (카와요시)'], [5, '야나가와 코타츠 뱃놀이 (겨울 한정) ♥']], '하카타 호텔'],
-  ['월', '1.25', '기념품 · 출국', [[4, '하카타역 기념품 (명란, 하카타 토리몬)'], [0, '오후 공항 이동']], ''],
+  ['토', '1.23', '유후인 → 하카타 시내', [[4, '긴린코 호수 아침 물안개 (료칸 묵어야 볼 수 있음)'], [0, '점심 무렵 하카타 복귀'], [4, '점심 대중식당 아오키도 (일요일 휴무라 토요일에)'], [4, '텐진 쇼핑 (드럭스토어, 지하상가)'], [4, '모모치 해변 일몰 + 후쿠오카 타워 ♥'], [5, '야키니꾸 저녁 (칸테키 or 겐)', '예약']], '하카타 호텔'],
+  ['일', '1.24', '다자이후 · 야나가와', [[5, '다자이후 텐만구 + 우메가에모치 ♥'], [4, '장어 세이로무시 점심 (모토요시야 or 카와요시)'], [5, '야나가와 코타츠 뱃놀이 (겨울 한정) ♥'], [4, '저녁 한입 교자 (호운테이, 일요일은 21시까지)']], '하카타 호텔'],
+  ['월', '1.25', '기념품 · 출국', [[4, '아침 야나기바시 시장 (해물덮밥·마루텐 우동)'], [4, '하카타역 기념품 (명란, 하카타 토리몬)'], [0, '오후 공항 이동']], ''],
 ];
-$('days').innerHTML = days.map(([w, d, title, items, stay], i) => `
-  <div class="day"><div class="no serif"><b>${i + 1}</b><span>${d} ${w}</span></div>
-  <div class="body"><h3 class="serif">${title}</h3><ul>${items.map(([s, t, g]) =>
-    `<li>${s ? st(s) : '<span class="sub">·</span>'} ${t}${tags(g)}</li>`).join('')}</ul>
-  ${stay ? `<div class="stay">잠: ${stay}</div>` : ''}</div></div>`).join('');
 
-// 음식: [분류, 요약, [[별, 한글, 일본어, 지역, 점수, 설명, 가격, 태그]]]
+// 음식: [분류, 요약, [[별, 한글, 일본어(구글맵 검색), 지역, 타베로그 점수, 설명, 가격, 태그]]]
+// 2026.12 리뉴얼: 세련된 곳보다 오래된 동네 노포 위주. 세련된 곳은 지우지 않고 '뺀 것'(DEF_OFF)으로 보냄
 const food = [
   ['라멘', '하카타 돈코츠 · 1,000엔 내외', [
-    [5, '겐키잇파이', '博多元気一杯!!', '고후쿠마치', 3.74, '진한 돈코츠, 카레맛 사리(카에다마)가 명물', '~1,000엔', '백명점'],
-    [5, '잇소우', '博多一双 博多駅東本店', '하카타역 동쪽', 3.72, '거품 돈코츠, 줄이 김', '~1,000엔', '백명점'],
-    [4, '세츠짱', '元祖赤のれん 節ちゃんラーメン 天神本店', '텐진', 3.68, '얇은 면 + 볶음밥', '~1,000엔', '백명점'],
+    [5, '원조 나가하마야', '元祖長浜屋', '나가하마 어시장 근처', 3.64, '메뉴는 라멘 하나, 면 굵기·기름만 고르는 시장통 노포 · 현지인 소울푸드', '~700엔', ''],
+    [5, '세츠짱', '元祖赤のれん 節ちゃんラーメン 天神本店', '텐진', 3.68, '하카타 돈코츠 원조급 노포 · 얇은 면 + 볶음밥', '~1,000엔', '백명점'],
+    [4, '겐키잇파이', '博多元気一杯!!', '고후쿠마치', 3.74, '진한 돈코츠 · 카레맛 사리가 명물', '~1,000엔', '백명점'],
     [4, '하치짱', '八ちゃんラーメン 薬院', '야쿠인', 3.72, '진한 돈코츠, 납작한 가는 면', '~1,000엔', '백명점'],
-    [3, '하나모코시', '麺道はなもこし', '야쿠인', 3.68, '닭 육수 (돈코츠 냄새 싫으면)', '1,000~2,000엔', '백명점'],
-    [3, '원조 나가하마야', '元祖長浜屋', '아카사카', 3.64, '현지인 소울푸드, 가장 쌈', '~1,000엔', ''],
+    [3, '잇소우', '博多一双 博多駅東本店', '하카타역 동쪽', 3.72, '거품 돈코츠, 줄이 김 (비교적 새 가게)', '~1,000엔', '백명점'],
+    [3, '하나모코시', '麺道はなもこし', '야쿠인', 3.68, '닭 육수, 세련된 가게', '1,000~2,000엔', '백명점'],
+    [2, '이치란 본점', '一蘭 本社総本店', '나카스', null, '1인 칸막이 자리 · 전국 체인, 관광객 위주', '~1,300엔', ''],
   ]],
-  ['모츠나베', '곱창전골 · 2025 현민 설문 선정', [
-    [5, '미야모토', '牛もつ鍋料理 みやもと 冷泉町', '레이센마치', null, '1974년 창업, 미쉐린 · 간장맛', '2,000~3,000엔', '예약'],
-    [4, '야마나카', '博多もつ鍋 やま中 赤坂', '하카타역·아카사카', null, '모츠나베 원조 · 된장맛', '2,000~3,000엔', '예약'],
-    [4, '잇토', 'もつ鍋 一藤 大名', '다이묘(텐진)', null, '된장맛 + 스모츠(새콤한 곱창 무침)', '2,000~3,000엔', ''],
+  ['대중식당', '쇼와 분위기 정식집 · 아침·점심', [
+    [5, '아오키도', '一膳めし 青木堂 大名', '텐진(다이묘)', null, '1957년 창업, 정식·양식·중식 60~70가지 · 하루 200명 넘게 오는 시민 식당 · 일요일 휴무', '~1,000엔', ''],
+    [4, '카도야 식당', 'かどや食堂 美野島', '미노시마 상점가', null, '1920년 창업, 100년 넘은 동네 식당', '~1,000엔', ''],
+    [4, '야나기바시 식당', '柳橋食堂 柳橋連合市場', '야나기바시 시장', null, '생선가게가 하는 시장 식당 · 해물덮밥 약 670엔 · 평일 오전 추천', '~1,000엔', ''],
   ]],
-  ['야키니꾸', '1인 저녁 4,000~10,000엔', [
-    [5, '칸테키', '神戸焼肉かんてき 春吉', '하루요시', 3.62, '다지마규 암소, 두툼한 우설', '8,000~10,000엔', '예약'],
-    [4, '다이토엔 하나레', '大東園 離れ 祇園亭', '기온', 3.57, '두꺼운 소금 우설, 룸 많음', '6,000~8,000엔', '예약'],
-    [4, '겐', '原価焼肉 げん 西中洲', '니시나카스', 3.55, '원가 방식이라 가성비', '5,000~6,000엔', ''],
-    [4, '바쿠로', 'やきにくのバクロ 博多', '스미요시', 3.54, '오자키 목장 직송 소고기', '6,000~8,000엔', ''],
-    [3, '야마쇼', '肉の山翔', '텐진', 3.48, 'A5 와규 + 솥밥', '5,000~6,000엔', ''],
-    [3, '이시하라규', '焼肉処 石原牛 中洲', '나카스카와바타', 3.45, '룸 있음', '4,000~5,000엔', ''],
+  ['모츠나베', '곱창전골 · 2,000~3,000엔', [
+    [5, '미야모토', '牛もつ鍋料理 みやもと 冷泉町', '레이센마치', null, '1974년 창업 노포, 미쉐린 · 간장맛', '2,000~3,000엔', '예약'],
+    [4, '라쿠텐치', '元祖もつ鍋 楽天地 天神今泉本店', '텐진 이마이즈미', null, '1977년경 창업 원조급 · 체인이지만 노포 · 짬뽕면 마무리', '2,000~3,000엔', ''],
+    [4, '야마나카', '博多もつ鍋 やま中 赤坂', '하카타역·아카사카', null, '1984년 창업, 된장 모츠나베 원조', '2,000~3,000엔', '예약'],
+    [3, '잇토', 'もつ鍋 一藤 大名', '다이묘(텐진)', null, '된장맛 + 스모츠(새콤한 곱창 무침)', '2,000~3,000엔', ''],
   ]],
-  ['미즈타키', '닭 전골 · 4,000~6,000엔', [
-    [4, '토리덴', 'とり田 博多本店', '하카타', null, '현지인이 손님 데려가는 집, 6시간 끓인 닭 육수', '4,000~6,000엔', '예약'],
+  ['미즈타키', '닭 전골', [
+    [5, '신미우라 하카타 본점', '新三浦 博多本店', '하카타 이시키마치', null, '창업 100년 넘은 미즈타키 3대 명가 · 하루 끓인 뽀얀 닭 육수 · 일요일 휴무', '4,000~6,000엔', '예약'],
+    [4, '신미우라 텐진', '新三浦 天神ビル店', '텐진 빌딩 지하', null, '같은 노포의 캐주얼 지점 · 오야코동 점심이 싸고 맛있음', '~1,500엔', ''],
+    [3, '토리덴', 'とり田 博多本店', '하카타', null, '세련된 분위기, 와인 많음', '4,000~6,000엔', '예약'],
   ]],
-  ['교자', '한입 교자 · 철냄비 교자', [
-    [4, '아사히켄', '旭軒 駅前本店', '하카타역 3분', null, '한입 교자, 저렴', '~1,000엔', '백명점'],
+  ['야키토리', '꼬치 · 닭껍질', [
+    [5, '신비데 본점', '天下の焼鳥 信秀本店', '시모카와바타(나카스 근처)', null, '50년 넘은 노포 · 양배추에 초간장 뿌려 주는 하카타식 발상지', '~3,000엔', ''],
+    [3, '혼케 후지요시', '本家 藤よし 箱崎', '하코자키', null, '1950년 창업, 주택가 뒷골목 노포 · 월요일 휴무 · 숙소에서 좀 멂', '~3,000엔', ''],
+    [3, '하카타 카와야', '博多かわ屋', '하카타', null, '6일 동안 굽는 토리카와 · 17시부터', '~2,000엔', ''],
+  ]],
+  ['교자', '한입 교자', [
+    [5, '호운테이', '宝雲亭 中洲', '나카스', null, '1949년 창업, 하카타 한입 교자 발상 · 10개 550엔 · 일·공휴일은 21시까지', '~1,500엔', ''],
+    [4, '아사히켄', '旭軒 駅前本店', '하카타역 3분', null, '역 앞 서민 교자집 · 교자 백명점', '~1,000엔', '백명점'],
     [3, '테츠나베', '博多祇園鉄なべ', '기온', null, '뜨거운 철냄비 교자', '~1,500엔', ''],
   ]],
-  ['우동', '부드러운 하카타식 + 우엉튀김', [
-    [4, '미야케 우동', 'みやけうどん 呉服町', '고후쿠마치', null, '1954년, 백명점 선정 이력 · 아침·점심', '~800엔', ''],
-    [3, '우동 타이라', 'うどん平 博多', '하카타역 11분', null, '백명점 선정 이력 · 고보텐 우동', '~800엔', ''],
+  ['우동', '부드러운 하카타식 + 고보텐(우엉튀김)', [
+    [5, '이나바 우동', '因幡うどん', '시내 5곳', null, '1951년 창업, 창업 때 레시피 그대로 · 고보텐 우동 약 480엔 · 체인이지만 노포', '~800엔', ''],
+    [4, '미야케 우동', 'みやけうどん 呉服町', '고후쿠마치', null, '1954년 창업 · 아침·점심', '~800엔', ''],
+    [4, '멘도코로 미키', 'めん処 三喜 柳橋', '야나기바시 시장 골목', null, '1950년 창업, 제면소 겸 우동집 · 마루텐 우동 430엔', '~600엔', ''],
+    [3, '우동 타이라', 'うどん平 博多', '하카타역 11분', null, '1974년 창업 · 고보텐 우동', '~800엔', ''],
   ]],
-  ['토리카와', '닭껍질 꼬치', [
-    [3, '하카타 카와야', '博多かわ屋', '하카타', null, '6일 동안 구워 만드는 토리카와 · 17시부터', '~2,000엔', ''],
+  ['선술집·카쿠우치', '술가게에서 서서 한잔 · 쇼와 주점', [
+    [4, '코타니 주호', '小谷酒舗 大名', '텐진(다이묘)', null, '창업 65년 카쿠우치(술가게 안에서 서서 마시는 곳) · 단골·관광객 섞임', '~1,500엔', ''],
+    [4, '카도야', '立ち飲み 角屋 天神', '텐진', null, '1층 서서 마시기, 지하 테이블 · 유명 술집 순례 방송에도 나온 집', '~2,000엔', ''],
+    [4, '사케 이치방', '酒一番 中洲', '나카스카와바타 3분', null, '60년 이어온 대중 주점', '~2,500엔', ''],
+    [4, '산카쿠 시장', '三角市場 博多', '하카타역 근처', null, '1950년 목조 아케이드 골목 · 카운터만 있는 작은 가게들', '~2,500엔', ''],
+    [3, '안베에', '名代おでん 安兵衛 中洲', '나카스', null, '오뎅 + 일본 술 · 일요일 휴무', '~2,500엔', ''],
+  ]],
+  ['야타이', '포장마차 노포', [
+    [4, '코킨짱', '屋台 小金ちゃん 天神', '텐진', null, '1968년 창업, 야키라멘(볶음 라멘) 발상 · 주말엔 줄 김 · 쉬는 날 확인', '~1,500엔', ''],
+  ]],
+  ['야키니꾸', '1인 저녁 4,000~10,000엔', [
+    [4, '겐', '原価焼肉 げん 西中洲', '니시나카스', 3.55, '원가 방식이라 가성비', '5,000~6,000엔', ''],
+    [4, '오이데야', '博多ホルモン おいで屋', '하카타', null, '쇼와 분위기 가게 · 된장 돈짱(곱창)이 명물', '~4,000엔', ''],
+    [4, '다이토엔 하나레', '大東園 離れ 祇園亭', '기온', 3.57, '두꺼운 소금 우설, 룸 많음', '6,000~8,000엔', '예약'],
+    [3, '이시하라규', '焼肉処 石原牛 中洲', '나카스카와바타', 3.45, '룸 있음', '4,000~5,000엔', ''],
+    [3, '야마쇼', '肉の山翔', '텐진', 3.48, 'A5 와규 + 솥밥', '5,000~6,000엔', ''],
+    [3, '바쿠로', 'やきにくのバクロ 博多', '스미요시', 3.54, '오자키 목장 직송 소고기', '6,000~8,000엔', ''],
+    [3, '칸테키', '神戸焼肉かんてき 春吉', '하루요시', 3.62, '고베 체인 고급점 · 다지마규, 두툼한 우설', '8,000~10,000엔', '예약'],
   ]],
   ['유후인', '점심 (저녁은 료칸)', [
     [4, '유노타케안', '湯の岳庵 由布院', '유후인', null, '분고규 스테이크 덮밥', '2,500~3,500엔', ''],
-    [3, '히다마리 식당', '陽だまり食堂 由布院', '유후인역 3분', null, '현지인 식당', '~1,500엔', ''],
+    [4, '히다마리 식당', '陽だまり食堂 由布院', '유후인역 3분', null, '농산물 직매장 옆 동네 식당', '~1,500엔', ''],
   ]],
   ['야나가와 장어', '세이로무시 · 4,500~5,500엔', [
-    [4, '카와요시', 'うなぎ処 川よし 柳川', '야나가와', null, '현지인에게 인기', '4,500~5,500엔', ''],
-    [3, '원조 모토요시야', '元祖本吉屋 柳川', '야나가와', null, '세이로무시 원조, 관광객 많음', '4,500~5,500엔', ''],
+    [5, '원조 모토요시야', '元祖本吉屋 柳川', '야나가와', null, '창업 340년 넘은 노포, 세이로무시를 처음 만든 집 · 관광객도 많음', '4,500~5,500엔', ''],
+    [4, '카와요시', 'うなぎ処 川よし 柳川', '야나가와', null, '현지인이 많이 가는 집', '4,500~5,500엔', ''],
+  ]],
+  ['명란 덮밥', '멘타이쥬', [
+    [2, '원조 멘타이쥬', '元祖博多めんたい重', '나카스', null, '관광객 줄이 길고 가성비 낮음', '~2,000엔', ''],
   ]],
   ['간식·디저트', '매일', [
     [4, '우메가에모치', '梅ヶ枝餅 太宰府', '다자이후 참배길', null, '구운 찹쌀떡, 1개 약 150엔', '~150엔', ''],
@@ -244,18 +271,51 @@ const food = [
     [4, '편의점 ♥', 'コンビニ', '어디서나', null, '타마고산도, 디저트 · 첫 일본이면 필수', '~500엔', ''],
   ]],
 ];
-$('food').innerHTML = food.map(([cat, sum, list]) => `
-  <details><summary><b class="serif">${cat}</b><span class="sub">${sum} · ${list.length}곳</span></summary>
-  ${list.map(([s, ko, jp, area, score, note, y, t]) => `
-    <div class="shop"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${score ? `<span class="score">${score}</span>` : ''}${tags(t)}</span>${price(y)}</div>
-    <div class="sub">${area} · ${note}<span class="jp">${jp}</span></div></div>`).join('')}
-  </details>`).join('');
+// ---------- 빼기 / 다시 넣기 ----------
+// 처음부터 빠져 있는 것 (관광객용). 바꾼 것만 S.x에 {id: true/false}로 기록
+const DEF_OFF = new Set(['d:캐널시티 구경 + 분수쇼 (관광객용 오래된 쇼핑몰)', 'd:나카스 야타이 포장마차 (관광객 가격)', 'f:이치란 본점', 'f:원조 멘타이쥬', 'f:하나모코시', 'f:토리덴', 'f:칸테키']);
+let S = { x: {}, rate: 950 };
+const isOn = id => id in S.x ? !!S.x[id] : !DEF_OFF.has(id);
+const xBtn = id => `<button class="x" data-off="${encodeURIComponent(id)}" title="빼기" aria-label="빼기">×</button>`;
+
+function render() {
+  const offs = [];
+  const keep = (list, id, where, label) => list.filter(it => isOn(id(it)) || (offs.push([id(it), where, label(it)]), false));
+  $('hotels').innerHTML = keep(hotels, h => 'h:' + h[1], '호텔', h => h[1]).map(place('2027-01-21', 'h:')).join('');
+  $('ryokan').innerHTML = keep(ryokan, h => 'r:' + h[1], '료칸', h => h[1]).map(place('2027-01-22', 'r:')).join('');
+  $('days').innerHTML = days.map(([w, d, title, items, stay], i) => `
+    <div class="day"><div class="no serif"><b>${i + 1}</b><span>${d} ${w}</span></div>
+    <div class="body"><h3 class="serif">${title}</h3><ul>${keep(items, it => 'd:' + it[1], (i + 1) + '일차', it => it[1]).map(([s, t, g]) =>
+      `<li>${s ? st(s) : '<span class="sub">·</span>'} <span class="t">${t}${tags(g)}</span>${xBtn('d:' + t)}</li>`).join('')}</ul>
+    ${stay ? `<div class="stay">잠: ${stay}</div>` : ''}</div></div>`).join('');
+  const open = new Set([...document.querySelectorAll('#food details[open]')].map(e => e.dataset.cat));
+  $('food').innerHTML = food.map(([cat, sum, list]) => {
+    const on = keep(list, f => 'f:' + f[1], cat, f => f[1]);
+    return on.length ? `
+    <details data-cat="${cat}"${open.has(cat) ? ' open' : ''}><summary><b class="serif">${cat}</b><span class="sub">${sum} · ${on.length}곳</span></summary>
+    ${on.map(([s, ko, jp, area, score, note, y, t]) => `
+      <div class="shop"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${score ? `<span class="score">${score}</span>` : ''}${tags(t)}</span><span style="display:flex">${price(y)}${xBtn('f:' + ko)}</span></div>
+      <div class="sub">${area} · ${note}<span class="jp">${jp}</span></div></div>`).join('')}
+    </details>` : '';
+  }).join('');
+  $('offs').innerHTML = offs.length ? offs.map(([id, where, label]) =>
+    `<div class="offrow"><span><span class="sub">${where}</span> ${label}</span><button data-on="${encodeURIComponent(id)}">↩ 넣기</button></div>`).join('')
+    : '<span class="sub">없음</span>';
+  update();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-off],[data-on]');
+  if (!b) return;
+  const id = decodeURIComponent(b.dataset.off || b.dataset.on);
+  S.x[id] = !!b.dataset.on;
+  render(); push();
+});
 
 // 비용 (1인, 만원, 환율 950 기준) [항목, 최소, 최대, 엔으로 내는 돈이면 true → 환율 따라 바뀜]
 const cost = [['항공', 27, 37], ['호텔 3박', 21, 53, true], ['료칸 1박', 15, 25, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
 function update() {
-  const r = +rateEl.value > 0 ? +rateEl.value : 950;
-  R = r; localStorage.setItem('fkRate', r);
+  const r = S.rate;
+  R = r;
   document.querySelectorAll('.krw').forEach(e => e.textContent = krw(e.dataset.y));
   const rows = cost.map(([k, a, b, y]) => [k, ...(y ? [a, b].map(v => Math.round(v * r / 950)) : [a, b])]);
   const lo = rows.reduce((s, c) => s + c[1], 0), hi = rows.reduce((s, c) => s + c[2], 0);
@@ -264,8 +324,64 @@ function update() {
     `<div class="total"><span>1인 합계 <span class="sub">(쇼핑 제외)</span></span><span class="big serif">${lo}~${hi}만원</span></div>
      <div class="sub" style="text-align:right">2인 약 ${lo * 2}~${hi * 2}만원 · 100엔=${r}원 기준</div>`;
 }
-rateEl.addEventListener('input', update);
-update();
+rateEl.addEventListener('input', () => { if (+rateEl.value > 0) { S.rate = +rateEl.value; update(); push(); } });
+
+// ---------- ☁️ 함께 보기: 뺀 것·환율을 Supabase에 저장 (여행 노트와 같은 서버, 칸 이름 fukuoka-2027) ----------
+// 읽기는 누구나, 저장은 비밀번호를 아는 사람만(서버 함수 trip_save가 확인). publishable 키는 공개용이라 코드에 둬도 된다
+const SB_URL = 'https://unpfcmdbdcpstsdnatud.supabase.co', SB_KEY = 'sb_publishable_v6QdtRd2q62-1zplFR6uzw_LL_WppI8', PLAN_ID = 'fukuoka-2027';
+// 둘만 쓰니 비밀번호 창 없이 고정값 사용(사용자 결정 2026-12-27). 코드가 공개라 아는 사람은 이 칸에 쓸 수 있음 — 뺀 것·환율뿐이라 감수
+const FK_PASS = '여기에_비밀번호';
+const syncEl = $('sync');
+let saveT = 0, pending = false;
+const rpc = (fn, body) => fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+  method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+}).then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || r.status); return j; });
+const hhmm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+// 서버 내용은 남이 쓴 데이터라 모양을 검사해서 id(글자)와 true/false, 환율 숫자만 받는다
+function applyState(d) {
+  if (!d || typeof d !== 'object') return;
+  const x = {};
+  if (d.x && typeof d.x === 'object') for (const [k, v] of Object.entries(d.x)) if (k.length < 120 && typeof v === 'boolean') x[k] = v;
+  S = { x, rate: +d.rate > 0 && +d.rate < 100000 ? +d.rate : 950 };
+  if (document.activeElement !== rateEl) rateEl.value = S.rate;
+  render();
+}
+function push() {
+  try { localStorage.setItem('fkState', JSON.stringify(S)); } catch {}
+  pending = true; clearTimeout(saveT); syncEl.textContent = '저장 대기…';
+  saveT = setTimeout(save, 800);
+}
+async function save() {
+  const pw = FK_PASS;
+  syncEl.textContent = '저장 중…';
+  try {
+    const t = await rpc('trip_save', { p_id: PLAN_ID, p_pass: pw, p_data: S });
+    pending = false; syncEl.textContent = '☁️ 같이 보는 중 · 저장됨 ' + hhmm(t);
+  } catch (e) {
+    if (/password/.test(e.message)) syncEl.textContent = '🔒 서버가 저장을 거부했어요 (이 기기에만 저장됨)';
+    else syncEl.textContent = '📵 인터넷 연결 후 다시 저장할게요';
+  }
+}
+async function pull() {
+  if (document.hidden) return;
+  if (pending) return save();                 // 아직 못 올린 내 변경이 먼저
+  try {
+    const [row] = await rpc('trip_get', { p_id: PLAN_ID });
+    if (!row) { syncEl.textContent = '서버에 후쿠오카 칸이 아직 없어요 (이 기기에만 저장됨)'; return; }
+    if (pending) return;
+    applyState(row.data);
+    try { localStorage.setItem('fkState', JSON.stringify(S)); } catch {}
+    syncEl.textContent = '☁️ 같이 보는 중 · ' + hhmm(row.updated_at) + ' 기준';
+  } catch { syncEl.textContent = '📵 오프라인 (이 기기에 마지막으로 저장된 것)'; }
+}
+
+// 시작: 이 기기에 남은 상태를 먼저 보여 주고, 서버 최신본으로 바꾼다
+try { applyState(JSON.parse(localStorage.getItem('fkState'))); } catch {}
+rateEl.value = S.rate;
+render();
+document.addEventListener('visibilitychange', pull);
+setInterval(pull, 20000);                    // ponytail: 20초마다 확인, 동시에 고치면 나중 저장이 이김
+pull();
 </script>
 </body>
 </html>
