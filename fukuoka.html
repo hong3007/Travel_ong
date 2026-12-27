@@ -18,10 +18,14 @@ header svg{width:52px;height:52px;flex:none}
 header h1{margin:0;font-size:26px;letter-spacing:-.5px}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 .legend{font-size:12px;color:var(--mute);padding:10px 0 0}
-section{margin-top:34px}
+details.sec{margin-top:34px}
+.sec>summary{list-style:none;cursor:pointer}
+.sec:not([open])>summary{margin-bottom:0}
 .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:14px}
 .sh b{font-size:21px}
 .sh i{font-style:normal;color:var(--red);font-size:13px;letter-spacing:3px}
+.sh::after{content:"▾";margin-left:auto;color:var(--mute);font-size:16px;transition:transform .2s}
+.sec:not([open])>.sh::after{transform:rotate(-90deg)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px}
 .st{color:var(--red);letter-spacing:1px;font-size:13px;white-space:nowrap}
 .st.lo{color:var(--mute)}
@@ -44,14 +48,14 @@ a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
 .day li{padding:2px 0}
 .day .stay{font-size:12px;color:var(--mute);margin-top:6px}
 /* 음식 접기 */
-details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
-summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px}
+#food details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+#food summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px}
 summary::-webkit-details-marker{display:none}
-summary b{font-size:16px}
-summary .sub{flex:1;text-align:right}
-summary::after{content:"+";font-size:20px;color:var(--red);width:16px;text-align:center}
-details[open] summary::after{content:"−"}
-details[open] summary{border-bottom:1px dashed var(--line)}
+#food summary b{font-size:16px}
+#food summary .sub{flex:1;text-align:right}
+#food summary::after{content:"+";font-size:20px;color:var(--red);width:16px;text-align:center}
+#food details[open] summary::after{content:"−"}
+#food details[open] summary{border-bottom:1px dashed var(--line)}
 .shop{padding:10px 16px;border-bottom:1px solid #efe8da}
 .shop:last-child{border-bottom:0}
 .shop .top{display:flex;justify-content:space-between;gap:8px}
@@ -92,8 +96,8 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
 <label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="950"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
 <div class="sub" id="sync"></div>
 
-<section>
-  <div class="sh"><b class="serif">항공</b><i>航空</i></div>
+<details class="sec" open data-sec="항공">
+  <summary class="sh"><b class="serif">항공</b><i>航空</i></summary>
   <div class="card pick">
     <div class="big serif">1월 1일 이후에 발권</div>
     <p style="margin:6px 0">유류할증료는 <b>탑승일이 아니라 발권일</b> 기준이에요. 2027년 1월 발권분부터 인천–후쿠오카 편도가 내려가요.</p>
@@ -106,10 +110,10 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
     <span class="st">★★★★★</span> 인천 ↔ 후쿠오카 LCC <span class="tag r">예약</span>
     <div class="sub">약 1시간 20분 · 가는 날 오전 출발 / 오는 날 저녁 출발 · 위탁수하물 포함 확인 · 1인 왕복 약 27~37만원</div>
   </div>
-</section>
+</details>
 
-<section>
-  <div class="sh"><b class="serif">숙소</b><i>宿</i></div>
+<details class="sec" open data-sec="숙소">
+  <summary class="sh"><b class="serif">숙소</b><i>宿</i></summary>
   <div class="card">
     <b>1.21</b> 하카타 호텔 → <b>1.22</b> 유후인 료칸 ♥ → <b>1.23~24</b> 하카타 호텔
     <div class="sub">같은 호텔로 잡고 유후인엔 작은 가방만. 큰 짐은 호텔에 맡기기.</div>
@@ -118,29 +122,29 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   <div id="hotels"></div>
   <p class="sub" style="margin:14px 0 6px">유후인 료칸 · 객실 노천탕 · <b>2인 1실 1박</b> 최저가 · 료칸은 원래 1인 요금이라 ×2 했어요. 가이세키 저녁+조식 플랜은 더 비싸요</p>
   <div id="ryokan"></div>
-</section>
+</details>
 
-<section>
-  <div class="sh"><b class="serif">일정</b><i>旅程</i></div>
+<details class="sec" open data-sec="일정">
+  <summary class="sh"><b class="serif">일정</b><i>旅程</i></summary>
   <div id="days"></div>
-</section>
+</details>
 
-<section>
-  <div class="sh"><b class="serif">먹거리</b><i>食</i></div>
+<details class="sec" open data-sec="먹거리">
+  <summary class="sh"><b class="serif">먹거리</b><i>食</i></summary>
   <p class="sub" style="margin:-4px 0 12px">숫자는 타베로그(일본 1위 맛집 사이트) 점수. 3.5 이상이면 현지 맛집, <span class="tag b">백명점</span>은 장르별 전국 100곳. 구글맵은 4.0 이상 + 리뷰 수백 개면 OK.</p>
   <div id="food"></div>
-</section>
+</details>
 
-<section>
-  <div class="sh"><b class="serif">뺀 것</b><i>除外</i></div>
+<details class="sec" open data-sec="뺀 것">
+  <summary class="sh"><b class="serif">뺀 것</b><i>除外</i></summary>
   <p class="sub" style="margin:-4px 0 10px">항목 오른쪽 × 를 누르면 여기로 와요. ↩ 를 누르면 다시 들어가요. 둘이 같이 봐요(비밀번호 없음).</p>
   <div class="card" id="offs"></div>
-</section>
+</details>
 
-<section>
-  <div class="sh"><b class="serif">비용</b><i>費用</i></div>
+<details class="sec" open data-sec="비용">
+  <summary class="sh"><b class="serif">비용</b><i>費用</i></summary>
   <div class="card" id="cost"></div>
-</section>
+</details>
 
 <footer>대략값 · 원화는 위 환율 칸 기준 · 2026.12.27 조사 (타베로그, 대한항공 유류할증 공지, 라쿠텐·my-best 숙소 순위)</footer>
 </main>
@@ -394,6 +398,12 @@ async function pull() {
 try { applyState(JSON.parse(localStorage.getItem('fkState'))); } catch {}
 rateEl.value = S.rate;
 render();
+// 큰 칸 접기: 이 기기에만 기억 (둘이 공유하지 않음)
+const shut = new Set(JSON.parse(localStorage.getItem('fkShut') || '[]'));
+document.querySelectorAll('details.sec').forEach(d => {
+  if (shut.has(d.dataset.sec)) d.open = false;
+  d.addEventListener('toggle', () => { d.open ? shut.delete(d.dataset.sec) : shut.add(d.dataset.sec); localStorage.setItem('fkShut', JSON.stringify([...shut])); });
+});
 document.addEventListener('visibilitychange', pull);
 setInterval(pull, 20000);                    // ponytail: 20초마다 확인, 동시에 고치면 나중 저장이 이김
 pull();
