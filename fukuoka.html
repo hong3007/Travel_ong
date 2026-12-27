@@ -64,6 +64,11 @@ details[open] summary{border-bottom:1px dashed var(--line)}
 .row .v{text-align:right;white-space:nowrap}
 .total{border-top:2px solid var(--ink);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline}
 .back{display:inline-block;margin-top:14px;font-size:13px;color:var(--mute);text-decoration:none}
+.rate{display:block;margin-top:10px;font-size:14px}
+.rate input{width:72px;font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:3px 6px;text-align:right}
+.price{text-align:right;white-space:nowrap;font-size:13px}
+.krw{display:block;color:var(--mute);font-size:12px}
+.score{margin-left:4px}
 footer{margin-top:40px;font-size:12px;color:var(--mute)}
 </style>
 </head>
@@ -77,7 +82,8 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
     <p>2027. 1. 21 (목) — 1. 25 (월) · 2인 · 첫 일본 여행</p>
   </div>
 </header>
-<div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름을 누르면 구글맵(평점 확인)</div>
+<div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름 → 구글맵(평점) · 숙소 이름 → 아고다</div>
+<label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="950"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
 
 <section>
   <div class="sh"><b class="serif">항공</b><i>航空</i></div>
@@ -130,7 +136,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   <div class="card" id="cost"></div>
 </section>
 
-<footer>대략값 · 환율 100엔=950원 가정 · 2026.12.27 조사 (타베로그, 대한항공 유류할증 공지, 라쿠텐·my-best 숙소 순위)</footer>
+<footer>대략값 · 원화는 위 환율 칸 기준 · 2026.12.27 조사 (타베로그, 대한항공 유류할증 공지, 라쿠텐·my-best 숙소 순위)</footer>
 </main>
 
 <script>
@@ -139,27 +145,39 @@ const map = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 const tags = (t = '') => t.split(' ').filter(Boolean).map(x => `<span class="tag ${x === '백명점' ? 'b' : 'r'}">${x}</span>`).join('');
 const $ = id => document.getElementById(id);
 
-// [별, 한글 이름, 일본어 이름(구글맵 검색용), 설명, 가격, 태그]
+// 엔 → 원: 가격 글자 안의 금액(엔·~ 앞 숫자)만 환율로 바꾼다 ("2,000~3,000엔" → "19,000~28,500원")
+const rateEl = $('rate');
+rateEl.value = localStorage.getItem('fkRate') || 950;
+let R = 950;
+const krw = y => /엔/.test(y) ? y.replace(/\d[\d,]*(?=엔|~)/g, n => (Math.round(+n.replace(/,/g, '') * R / 100 / 100) * 100).toLocaleString('ko-KR')).replace(/엔/g, '원') : '';
+const price = y => `<span class="price">${y}<span class="krw" data-y="${y}"></span></span>`;
+
+// 숙소 이름 → 아고다 (페이지를 못 찾은 곳은 아고다 검색)
+const agoda = (path, jp, inDay) => path
+  ? `https://www.agoda.com/ko-kr/${path}.html?checkIn=${inDay}&los=1&adults=2&rooms=1`
+  : 'https://www.google.com/search?q=' + encodeURIComponent(jp + ' agoda');
+
+// [별, 한글 이름, 일본어 이름, 설명, 가격, 태그, 아고다 주소]
 const hotels = [
-  [5, '니시테츠 호텔 크룸 하카타', '西鉄ホテル クルーム博多', '하카타역 4분 · 천연온천 노천탕·대욕장·사우나 · 깔끔 + 온천이라 1순위', '약 19,800엔~', '예약'],
-  [4, '로컬 디자인 앤 호텔 하카타', 'Local Design & HOTEL HAKATA', '기온역 2분 · 2021년 개업, 신축급', '약 17,900엔~', ''],
-  [4, '도미인 프리미엄 하카타 캐널시티앞', 'ドーミーインPREMIUM博多・キャナルシティ前', '기온·나카스 사이 · 천연온천 대욕장, 밤 무료 라멘 · 가격은 직접 확인', '확인 필요', ''],
-  [3, '루트인 하카타역앞', 'ホテルルートイン博多駅前', '하카타역 3분 · 천연온천 대욕장 + 무료 조식', '약 17,100엔~', ''],
-  [3, '레퍼런스 하카타 레이센', 'リファレンス博多冷泉', '기온역 3분 · 모츠나베 미야모토 근처', '약 14,500엔~', ''],
-  [3, '리브맥스 하카타 나카스', 'ホテルリブマックス博多中洲', '나카스카와바타역 2분 · 방은 작지만 가성비', '약 17,000엔~', ''],
+  [5, '니시테츠 호텔 크룸 하카타', '西鉄ホテル クルーム博多', '하카타역 4분 · 천연온천 노천탕·대욕장·사우나 · 아고다 8.8 (리뷰 1.5만) · 깔끔 + 온천이라 1순위', '약 19,800엔~', '예약', 'nishitetsu-hotel-croom-hakata/hotel/fukuoka-jp'],
+  [4, '로컬 디자인 앤 호텔 하카타', 'Local Design & HOTEL HAKATA', '기온역 2분 · 2021년 개업, 신축급 · 아고다엔 "AND HOTEL HAKATA"로 나옴 (8.6), 주소로 같은 곳인지 확인', '약 17,900엔~', '', 'hotel-hakata/hotel/fukuoka-jp'],
+  [4, '도미인 프리미엄 하카타 캐널시티앞', 'ドーミーインPREMIUM博多・キャナルシティ前', '기온·나카스 사이 · 천연온천 대욕장, 밤 무료 라멘 · 아고다 8.7 (리뷰 1만)', '확인 필요', '', 'dormy-inn-premium-hakata-canal-city-mae-natural-hot-spring/hotel/fukuoka-jp'],
+  [3, '루트인 하카타역앞', 'ホテルルートイン博多駅前', '하카타역 3분 · 천연온천 대욕장 + 무료 조식', '약 17,100엔~', '', 'hotel-route-inn-hakata-ekimae/hotel/fukuoka-jp'],
+  [3, '레퍼런스 하카타 레이센', 'リファレンス博多冷泉', '기온역 3분 · 모츠나베 미야모토 근처 · 아고다 7.9', '약 14,500엔~', '', 'hotel-reference-reisen-h13843165/hotel/fukuoka-jp'],
+  [3, '리브맥스 하카타 나카스', 'ホテルリブマックス博多中洲', '나카스카와바타역 2분 · 방은 작지만 가성비 · 아고다 7.7', '약 17,000엔~', '', 'hotel-livemax-hakata-nakasu-h13872007/hotel/fukuoka-jp'],
 ];
 const ryokan = [
-  [5, '오야도 유후인테이', '御宿 ゆふいん亭 由布院', '역에서 택시 5분 · 객실 노천탕', '1인 약 16,400엔~', '예약'],
-  [4, '하나무라', '翼かほりの郷 はな村 由布院', '역에서 걸어서 10분 · 객실 노천탕 + 대욕장', '1인 약 13,100엔~', ''],
-  [4, '하나노쇼', '由布院ことぶき 花の庄', '역에서 걸어서 5분 · 객실 노천탕 + 대욕장 · 가성비', '1인 약 12,300엔~', ''],
-  [4, '소안 코스모스', '草庵 秋桜 由布院', '역에서 걸어서 15분 · 2017년 리뉴얼(유명 디자이너 미토오카 에이지)', '1인 약 22,600엔~', ''],
-  [4, '타 리큐', '御宿 田 離宮 由布院', '역에서 걸어서 10분 · 전 객실 노천탕 · 특별한 날용', '1인 약 25,000엔~', ''],
-  [3, '카메노이 벳소', '亀の井別荘', '유후인 대표 명가 · 고급', '1실 약 114,300엔~', ''],
+  [5, '오야도 유후인테이', '御宿 ゆふいん亭 由布院', '역에서 택시 5분 · 객실 노천탕 · 아고다 9.0', '1인 약 16,400엔~', '예약', 'ryokan-yufuintei/hotel/yufu-jp'],
+  [5, '소안 코스모스', '草庵 秋桜 由布院', '역에서 걸어서 15분 · 객실 노천탕 · 2017년 리뉴얼(유명 디자이너 미토오카 에이지) · 아고다 9.6', '1인 약 22,600엔~', '', 'yufuin-souan-kosumosu_3/hotel/yufu-jp'],
+  [4, '하나무라', '翼かほりの郷 はな村 由布院', '역에서 걸어서 10분 · 객실 노천탕 + 대욕장', '1인 약 13,100엔~', '', ''],
+  [4, '하나노쇼', '由布院ことぶき 花の庄', '역에서 걸어서 5분 · 객실 노천탕 + 대욕장 · 가성비 · 아고다 8.6', '1인 약 12,300엔~', '', 'yufuin-kotobuki-hananosho/hotel/yufu-jp'],
+  [4, '타 리큐', '御宿 田 離宮 由布院', '역에서 걸어서 10분 · 전 객실 노천탕 · 특별한 날용', '1인 약 25,000엔~', '', 'oyado-den-rikyu-h85363724/hotel/yufu-jp'],
+  [3, '카메노이 벳소', '亀の井別荘 由布院', '유후인 대표 명가 · 고급', '1실 약 114,300엔~', '', ''],
 ];
-const place = ([s, ko, jp, note, price, t]) =>
-  `<div class="card"><div class="shop" style="padding:0;border:0"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span class="sub">${price}</span></div><div class="sub">${note}</div></div></div>`;
-$('hotels').innerHTML = hotels.map(place).join('');
-$('ryokan').innerHTML = ryokan.map(place).join('');
+const place = inDay => ([s, ko, jp, note, y, t, path]) =>
+  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span>${price(y)}</div><div class="sub">${note}</div></div>`;
+$('hotels').innerHTML = hotels.map(place('2027-01-21')).join('');
+$('ryokan').innerHTML = ryokan.map(place('2027-01-22')).join('');
 
 // [요일, 날짜, 제목, [[별, 할 일, 태그]], 잠자는 곳]
 const days = [
@@ -228,18 +246,26 @@ const food = [
 ];
 $('food').innerHTML = food.map(([cat, sum, list]) => `
   <details><summary><b class="serif">${cat}</b><span class="sub">${sum} · ${list.length}곳</span></summary>
-  ${list.map(([s, ko, jp, area, score, note, price, t]) => `
-    <div class="shop"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span>${score ? `<span class="score">${score}</span>` : ''}</div>
-    <div class="sub">${area} · ${note} · ${price}<span class="jp">${jp}</span></div></div>`).join('')}
+  ${list.map(([s, ko, jp, area, score, note, y, t]) => `
+    <div class="shop"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${score ? `<span class="score">${score}</span>` : ''}${tags(t)}</span>${price(y)}</div>
+    <div class="sub">${area} · ${note}<span class="jp">${jp}</span></div></div>`).join('')}
   </details>`).join('');
 
-// 비용 (1인, 만원) [항목, 최소, 최대]
-const cost = [['항공', 27, 37], ['호텔 3박', 21, 29], ['료칸 1박', 15, 25], ['식비', 30, 30], ['교통·체험', 18, 18], ['기타', 3, 3]];
-const lo = cost.reduce((a, c) => a + c[1], 0), hi = cost.reduce((a, c) => a + c[2], 0);
-$('cost').innerHTML = cost.map(([k, a, b]) =>
-  `<div class="row"><span>${k}</span><div class="bar" style="width:${b / 40 * 100}%"></div><span class="v">${a === b ? a : a + '~' + b}만원</span></div>`).join('') +
-  `<div class="total"><span>1인 합계 <span class="sub">(쇼핑 제외)</span></span><span class="big serif">${lo}~${hi}만원</span></div>
-   <div class="sub" style="text-align:right">2인 약 ${lo * 2}~${hi * 2}만원</div>`;
+// 비용 (1인, 만원, 환율 950 기준) [항목, 최소, 최대, 엔으로 내는 돈이면 true → 환율 따라 바뀜]
+const cost = [['항공', 27, 37], ['호텔 3박', 21, 29, true], ['료칸 1박', 15, 25, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
+function update() {
+  const r = +rateEl.value > 0 ? +rateEl.value : 950;
+  R = r; localStorage.setItem('fkRate', r);
+  document.querySelectorAll('.krw').forEach(e => e.textContent = krw(e.dataset.y));
+  const rows = cost.map(([k, a, b, y]) => [k, ...(y ? [a, b].map(v => Math.round(v * r / 950)) : [a, b])]);
+  const lo = rows.reduce((s, c) => s + c[1], 0), hi = rows.reduce((s, c) => s + c[2], 0);
+  $('cost').innerHTML = rows.map(([k, a, b]) =>
+    `<div class="row"><span>${k}</span><div class="bar" style="width:${Math.min(100, b / 40 * 100)}%"></div><span class="v">${a === b ? a : a + '~' + b}만원</span></div>`).join('') +
+    `<div class="total"><span>1인 합계 <span class="sub">(쇼핑 제외)</span></span><span class="big serif">${lo}~${hi}만원</span></div>
+     <div class="sub" style="text-align:right">2인 약 ${lo * 2}~${hi * 2}만원 · 100엔=${r}원 기준</div>`;
+}
+rateEl.addEventListener('input', update);
+update();
 </script>
 </body>
 </html>
