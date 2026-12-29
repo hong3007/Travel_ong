@@ -93,7 +93,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   </div>
 </header>
 <div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름 → 구글맵(평점) · 숙소 이름 → 아고다</div>
-<label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="950"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
+<label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="820"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
 <div class="sub" id="sync"></div>
 
 <details class="sec" open data-sec="항공">
@@ -120,7 +120,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   </div>
   <p class="sub" style="margin:14px 0 6px">하카타 비즈니스호텔 · <b>2인 1실 1박</b> 참고가 · 라쿠텐 최저가라 날짜에 따라 달라요· 라쿠텐 최저가는 실제보다 낮게 나올 수 있어요</p>
   <div id="hotels"></div>
-  <p class="sub" style="margin:14px 0 6px">유후인 료칸 · 객실 노천탕 · <b>2인 1실 1박</b> 최저가 · 료칸은 원래 1인 요금이라 ×2 했어요. 가이세키 저녁+조식 플랜은 더 비싸요</p>
+  <p class="sub" style="margin:14px 0 6px">유후인 료칸 · 1.22(금) <b>2인 1실 저녁+아침 포함</b> 합계 · じゃらん 실제 가격(12.30 확인) · 이름 누르면 じゃらん 예약 화면 · 입탕세 1인 150~250엔은 현지에서 · 1.22 만실: 리카·소안 코스모스·와잔호·호타루·키라라·하나무라 · 예산 초과: 하나요시·겟토안·와라비노·호테이야·타 리큐</p>
   <div id="ryokan"></div>
 </details>
 
@@ -157,7 +157,7 @@ const $ = id => document.getElementById(id);
 
 // 엔 → 원: 가격 글자 안의 금액(엔·~ 앞 숫자)만 환율로 바꾼다 ("2,000~3,000엔" → "19,000~28,500원")
 const rateEl = $('rate');
-let R = 950;
+let R = 820;
 const krw = y => /엔/.test(y) ? y.replace(/\d[\d,]*(?=엔|~)/g, n => (Math.round(+n.replace(/,/g, '') * R / 100 / 100) * 100).toLocaleString('ko-KR')).replace(/엔/g, '원') : '';
 const price = y => `<span class="price">${y}<span class="krw" data-y="${y}"></span></span>`;
 
@@ -175,16 +175,28 @@ const hotels = [
   [3, '레퍼런스 하카타 레이센', 'リファレンス博多冷泉', '기온역 3분 · 모츠나베 미야모토 근처 · 아고다 7.9', '1실 약 14,500엔~', '', 'hotel-reference-reisen-h13843165/hotel/fukuoka-jp'],
   [3, '리브맥스 하카타 나카스', 'ホテルリブマックス博多中洲', '나카스카와바타역 2분 · 방은 작지만 가성비 · 아고다 7.7', '1실 약 17,000엔~', '', 'hotel-livemax-hakata-nakasu-h13872007/hotel/fukuoka-jp'],
 ];
+// [별, 한글 이름, 일본어 이름, 설명, 가격(じゃらん 1/22 2인 저녁+아침 합계), 태그, 아고다 주소, じゃらん 번호] — 2026-12-30 확인
 const ryokan = [
-  [5, '오야도 유후인테이', '御宿 ゆふいん亭 由布院', '역에서 택시 5분 · 객실 노천탕 · 아고다 9.0', '1실 약 32,800엔~', '예약', 'ryokan-yufuintei/hotel/yufu-jp'],
-  [5, '소안 코스모스', '草庵 秋桜 由布院', '역에서 걸어서 15분 · 객실 노천탕 · 2017년 리뉴얼(유명 디자이너 미토오카 에이지) · 아고다 9.6', '1실 약 45,200엔~', '', 'yufuin-souan-kosumosu_3/hotel/yufu-jp'],
-  [4, '하나무라', '翼かほりの郷 はな村 由布院', '역에서 걸어서 10분 · 객실 노천탕 + 대욕장', '1실 약 26,200엔~', '', ''],
-  [4, '하나노쇼', '由布院ことぶき 花の庄', '역에서 걸어서 5분 · 객실 노천탕 + 대욕장 · 가성비 · 아고다 8.6', '1실 약 24,600엔~', '', 'yufuin-kotobuki-hananosho/hotel/yufu-jp'],
-  [4, '타 리큐', '御宿 田 離宮 由布院', '역에서 걸어서 10분 · 전 객실 노천탕 · 특별한 날용', '1실 약 50,000엔~', '', 'oyado-den-rikyu-h85363724/hotel/yufu-jp'],
-  [3, '카메노이 벳소', '亀の井別荘 由布院', '유후인 대표 명가 · 고급', '1실 약 114,300엔~', '', ''],
+  [5, '누루카와 온천', '御宿 ぬるかわ温泉 由布院', '역 걸어서 15분·차 5분 · 방 노천탕 · 남녀 노천 + 가족탕 · 픽업 없음 · じゃらん 4.3 (689) · 가성비 1위', '2식 37,100엔', '', 'oyado-nurukawa-onsen-h97549304/hotel/yufu-jp', 380991],
+  [5, '코토노 카신', '古都の花心 由布院', '역 걸어서 10분 · 온천 바위탕 딸린 별채 · 가족탕 있음 · 픽업 없음 · じゃらん 4.5 (362)', '2식 41,320엔', '', '', 310064],
+  [4, '온주쿠 야구라', '御宿 八遇來 由布院', '역 차 5분(약 2km) · 픽업 있음(미리 요청) · 방 노천탕 · 남녀 노천·실내탕 · じゃらん 4.4 (215) · 아고다 8.8', '2식 50,600엔', '', 'onjuku-yagura-h92299950/hotel/yufu-jp', 331808],
+  [4, '이야시 유리', '由布の癒 友里 由布院', '성인 2명 전용 별채 · 방 노천+실내탕 · 역 거리 표기 없음(택시) · 픽업 표기 없음 · じゃらん 4.6 (927)', '2식 52,500엔', '', '', 382450],
+  [4, '하나노쇼', '由布院ことぶき 花の庄', '역 걸어서 5분 (가장 가까움) · 방 노천탕(유후다케 보임) · 남녀 노천·실내탕 · じゃらん 4.0 (551) · 아고다는 식사 없는 방만', '2식 57,860엔', '', 'yufuin-kotobuki-hananosho/hotel/yufu-jp', 392120],
+  [4, '오야도 유후인테이', '御宿 ゆふいん亭 由布院', '역 택시 5분 · 별채, 방에 돌 욕조(실내) · 남녀 노천 · 아고다 9.0 · 아고다는 식사 없는 방만(약 36만원)', '2식 59,400엔', '', 'ryokan-yufuintei/hotel/yufu-jp', 343728],
+  [4, '야스하', 'ゆふいん泰葉 由布院', '역 차 5분 · 픽업 15~17시 · 전용 노천탕 방 · 대욕장 + 가족탕 · じゃらん 4.2 (569)', '2식 54,240엔', '', '', 333257],
+  [3, '료칸 유후산', '旅館 由布山 由布院', '역 차 10분 · 픽업 있음(미리 요청) · 전 객실 반노천탕 · 후기 적음 4.1 (30)', '2식 42,380엔', '', '', 323555],
+  [3, '그란피아 리조트', 'リゾート湯布院 Grandpia Resort', '긴린코 걸어서 10분 · 복층 방에 온천 실내탕 · じゃらん 4.7 (47)', '2식 41,180엔', '', '', 362714],
+  [3, '사기리테이', '和の宿 狭霧亭 由布院', '역 차 5분 · 성인 전용 · 별채, 방에 온천 실내탕 · 남녀 노천', '2식 60,400엔', '', 'wa-no-yado-sagiritei/hotel/yufu-jp', 315568],
+  [3, '류노히게', '草屋根の宿 龍のひげ 由布院', '역 차 13분 · 픽업 있음 · 반노천탕 방 · じゃらん 5.0 (993) · 예산 살짝 넘음', '2식 62,000엔', '', '', 315874],
+  [4, '나카야', '御宿 なか屋 由布院', '방에 탕 없음 → 가족탕 · 남녀 노천 · 역 택시 5분 · じゃらん 4.9 (447) · 싸고 평점 최고', '2식 37,400엔', '', 'ryokan-nakaya/hotel/yufu-jp', 315731],
+  [3, '폿포안', '旅の宿 ぽっぽ庵 由布院', '방에 탕 없음 · 탕이 전부 가족탕 · 픽업 있음(미리 요청) · 역 택시 3분 · じゃらん 4.6 (713)', '2식 33,000엔', '', 'yufuin-onsen-hotel-poppoan-h15402257/hotel/yufu-jp', 316662],
+  [3, '산스이칸', 'ゆふいん山水館', '역 걸어서 5분 · 방에 탕 없음, 남녀 노천 · 저녁·아침 뷔페 · 아고다 2식이 더 쌈(약 36.6만원)', '2식 53,900엔', '', 'ryokan-yufuin-sansuikan/hotel/yufu-jp', 358734],
 ];
-const place = (inDay, pre) => ([s, ko, jp, note, y, t, path]) =>
-  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}</div></div>`;
+// 료칸 예약: じゃらん 플랜 페이지(1/22 1박 2인)로 바로
+const jalan = id => `https://www.jalan.net/yad${id}/plan/?screenId=UWW3001&stayYear=2027&stayMonth=1&stayDay=22&stayCount=1&roomCount=1&adultNum=2`;
+const book = (jl, path, jp, inDay) => jl ? ` · 예약 <a href="${jalan(jl)}" target="_blank">じゃらん</a>` + (path ? ` · <a href="${agoda(path, jp, inDay)}" target="_blank">아고다</a>` : '') : '';
+const place = (inDay, pre) => ([s, ko, jp, note, y, t, path, jl]) =>
+  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${jl ? jalan(jl) : agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}${book(jl, path, jp, inDay)}</div></div>`;
 
 // [요일, 날짜, 제목, [[별, 할 일, 태그]], 잠자는 곳]
 const days = [
@@ -293,7 +305,7 @@ const food = [
 // ---------- 빼기 / 다시 넣기 ----------
 // 처음부터 빠져 있는 것 (관광객용). 바꾼 것만 S.x에 {id: true/false}로 기록
 const DEF_OFF = new Set(['d:캐널시티 구경 + 분수쇼 (관광객용 오래된 쇼핑몰)', 'd:나카스 야타이 포장마차 (관광객 가격)', 'f:이치란 본점', 'f:원조 멘타이쥬', 'f:하나모코시', 'f:토리덴', 'f:칸테키']);
-let S = { x: {}, rate: 950 };
+let S = { x: {}, rate: 820 };
 const isOn = id => id in S.x ? !!S.x[id] : !DEF_OFF.has(id);
 const xBtn = id => `<button class="x" data-off="${encodeURIComponent(id)}" title="빼기" aria-label="빼기">×</button>`;
 
@@ -331,7 +343,7 @@ document.addEventListener('click', e => {
 });
 
 // 비용 (1인, 만원, 환율 950 기준) [항목, 최소, 최대, 엔으로 내는 돈이면 true → 환율 따라 바뀜]
-const cost = [['항공', 27, 37], ['호텔 3박', 21, 53, true], ['료칸 1박', 15, 25, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
+const cost = [['항공', 27, 37], ['호텔 3박', 21, 53, true], ['료칸 1박', 16, 29, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
 function update() {
   const r = S.rate;
   R = r;
@@ -361,7 +373,7 @@ function applyState(d) {
   if (!d || typeof d !== 'object') return;
   const x = {};
   if (d.x && typeof d.x === 'object') for (const [k, v] of Object.entries(d.x)) if (k.length < 120 && typeof v === 'boolean') x[k] = v;
-  S = { x, rate: +d.rate > 0 && +d.rate < 100000 ? +d.rate : 950 };
+  S = { x, rate: +d.rate > 0 && +d.rate < 100000 ? +d.rate : 820 };
   if (document.activeElement !== rateEl) rateEl.value = S.rate;
   render();
 }
