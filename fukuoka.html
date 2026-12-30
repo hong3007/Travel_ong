@@ -75,6 +75,11 @@ summary::-webkit-details-marker{display:none}
 .score{margin-left:4px}
 .x{border:0;background:none;color:var(--mute);font-size:17px;line-height:1;padding:0 2px 0 8px;cursor:pointer;vertical-align:-1px}
 .x:hover{color:var(--red)}
+.more{margin-top:8px}
+.more>summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;color:var(--red);font-size:13px;font-weight:700}
+.more>summary::after{content:" ▾";margin-left:3px}.more[open]>summary::after{content:" ▴"}
+.more dl{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:5px 10px;margin:8px 0 2px;font-size:13px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px}
+.more dt{color:var(--mute)}.more dd{margin:0}.more dd.q{color:var(--mute)}
 .day li{display:flex;align-items:flex-start;gap:4px}.day li .t{flex:1}
 .offrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #efe8da;font-size:14px}
 .offrow:last-child{border-bottom:0}
@@ -195,8 +200,28 @@ const ryokan = [
 // 료칸 예약: じゃらん 플랜 페이지(1/22 1박 2인)로 바로
 const jalan = id => `https://www.jalan.net/yad${id}/plan/?screenId=UWW3001&stayYear=2027&stayMonth=1&stayDay=22&stayCount=1&roomCount=1&adultNum=2`;
 const book = (jl, path, jp, inDay) => jl ? ` · 예약 <a href="${jalan(jl)}" target="_blank">じゃらん</a>` + (path ? ` · <a href="${agoda(path, jp, inDay)}" target="_blank">아고다</a>` : '') : '';
+// 료칸 상세 (じゃらん 번호별): s 샤워, r 객실 온천, e 식사, z 전세탕, u 공용탕, h 역에서, k 직선거리(km), x 걸리는 점, p 후기 점수
+// 샤워 = じゃらん 객실 설비 표기, 거리 = 국토지리원 주소 좌표로 유후인역까지 직선, 걸리는 점 = じゃらん 최근 후기 (2026-12-30)
+const RI = {
+  380991: { s: '표기 없음 (미확인)', r: '노천탕 딸린 다다미 8장 방 (이 플랜)', e: '석식·조식 포함 · 이불·식사 준비를 직접 하는 편한 스타일', z: '있음', u: '남녀 노천탕', h: '걸어서 15분 · 차 5분 · 송영 없음', k: 1.2, x: '방음이 약해 옆방 소리가 들린다는 후기 · 주변 가게가 17시쯤 닫음', p: '방 4.2 · 탕 4.6 · 조식 4.1 · 청결 4.5' },
+  310064: { s: '욕실·화장실 있음 (샤워 표기 없음)', r: '온천 바위탕 딸린 별채', e: '석식·조식 포함 · 방에서 식사', z: '있음 (조건)', u: '남녀별 공용탕 표기 없음', h: '걸어서 10분 · 송영 없음', k: 0.7, x: '방 욕실에 씻을 때 물건 둘 곳이 없다는 후기 · 들어가는 길이 좁음(차)', p: '방 4.8 · 탕 4.2 · 조식 4.2 · 석식 4.9 · 청결 4.6' },
+  331808: { s: '전 객실', r: '전 객실 노천탕', e: '석식·조식 포함 · 화로 숯불구이', z: '표기 없음', u: '남녀 노천·실내탕', h: '차 5분 · 송영 있음 (미리 요청)', k: 1.9, x: '건물·비품이 낡고 청소가 아쉽다는 후기 · 벌레 후기 여러 건(여름) · 취소 수수료가 엄격하다는 후기', p: '방 3.9 · 탕 4.2 · 조식 4.5 · 석식 4.6 · 청결 3.9' },
+  382450: { s: '전 객실', r: '전 객실 노천+실내탕 (별채)', e: '석식·조식 포함 · 개별실 식사', z: '표기 없음', u: '표기 없음 (객실 탕만)', h: '택시 약 5분 · 송영 표기 없음', k: 1.6, x: '시설이 낡고 욕실 곰팡이가 보였다는 후기 · 저녁 양이 적다는 후기', p: '방 4.4 · 탕 4.6 · 조식 4.4 · 석식 4.3 · 청결 4.2' },
+  392120: { s: '전 객실', r: '노천탕 방 (유후다케 보임, 이 플랜)', e: '석식·조식 포함', z: '표기 없음', u: '남녀 노천·실내탕', h: '걸어서 5분 · 송영 없음', k: 0.2, x: '건물이 조금 낡음 · 에어컨 소리 · 요리가 아쉽다는 후기', p: '방 4.2 · 탕 4.2 · 조식 3.9 · 석식 4.0 · 청결 4.2' },
+  343728: { s: '전 객실 (수압이 약하다는 후기)', r: '별채, 방에 돌 욕조(실내)', e: '석식·조식 포함', z: '없음', u: '남녀 노천탕', h: '택시 5분 · 송영 없음', k: 0.9, x: '겨울 반노천탕 방은 춥다는 후기(실내 욕조 방이 나음) · 욕조가 깊고 손잡이 없음', p: '방 4.3 · 탕 4.3 · 조식 4.6 · 석식 4.6 · 청결 4.3' },
+  333257: { s: '표기 없음 (미확인)', r: '전용 노천탕 방 (이 플랜만)', e: '석식·조식 포함 · 개별실 식사', z: '있음 (1회 무료 등 조건)', u: '남녀 노천·대욕장', h: '차 5분 · 송영 15~17시', k: 1.9, x: '로지풍이라 벽이 얇음 · 아침이 소박하다는 후기', p: '방 4.0 · 탕 4.5 · 조식 3.8 · 석식 4.0 · 청결 4.1' },
+  323555: { s: '전 객실', r: '전 객실 반노천탕', e: '석식·조식 포함', z: '표기 없음', u: '없음 (객실 탕만)', h: '차 10분 · 송영 있음 (미리 요청)', k: 1.5, x: '방이 좁고 탁자·의자가 없음 · 근처 공사 소음 · 곰팡이 후기', p: '방 3.8 · 탕 4.5 · 조식 3.6 · 석식 3.9 · 청결 4.1' },
+  362714: { s: '전 객실', r: '복층 방에 온천 실내탕 (노천 아님)', e: '석식·조식 포함 플랜 · 원래 취사형이라 식사 후기 점수 없음', z: '표기 없음', u: '없음', h: '긴린코 걸어서 10분 · 송영 없음', k: 1.0, x: '청소가 덜 된 곳이 있었다는 후기 · 노천탕을 원하면 아쉬움 · 주변 골목이 좁음', p: '방 4.8 · 탕 3.9 · 청결 4.4' },
+  315568: { s: '전 객실', r: '별채, 온천 실내탕', e: '석식·조식 포함', z: '표기 없음', u: '남녀 노천탕', h: '차 5분 · 송영 없음', k: 1.3, x: '별채 방이 조금 좁다는 후기', p: '방 4.3 · 탕 4.3 · 조식 4.4 · 석식 4.7 · 청결 4.2' },
+  315874: { s: '표기 없음 (미확인)', r: '반노천탕 딸린 별채 (별저 유무타)', e: '석식·조식 포함', z: '표기 없음', u: '표기 없음', h: '차 13분 · 송영 있음 (미리 요청)', k: null, x: '샤워 소리가 침실 벽으로 들린다는 후기 · 역에서 멀어 택시·송영 필요', p: '방 4.9 · 탕 5.0 · 조식 4.9 · 석식 5.0 · 청결 4.9' },
+  315731: { s: '방에 욕실 없음 (화장실만)', r: '없음', e: '석식·조식 포함', z: '있음', u: '남녀 노천·실내탕', h: '택시 5분 · 송영 없음', k: 0.9, x: '씻으려면 탕까지 가야 함 · 탕이 작음(7실뿐이라 거의 둘이 씀) · 주차장 길 좁음', p: '방 4.8 · 탕 4.6 · 조식 4.7 · 석식 4.9 · 청결 5.0' },
+  316662: { s: '표기 없음 (미확인)', r: '없음', e: '석식·조식 포함', z: '탕이 전부 전세탕', u: '없음', h: '택시 3분 · 송영 있음 (미리 요청)', k: 0.8, x: '따뜻한 철엔 노천탕에 벌레 후기 · 청결 점수가 다른 항목보다 낮음', p: '방 4.4 · 탕 4.6 · 조식 4.7 · 석식 4.8 · 청결 4.1' },
+  358734: { s: '전 객실', r: '없음', e: '석식·조식 뷔페 + 음료 무료', z: '표기 없음', u: '남녀 노천·대욕장', h: '걸어서 5분 · 송영 없음', k: 0.4, x: '외국인 단체가 많아 시끄럽다는 후기 · 방이 조금 낡음 · 뷔페 보충이 늦을 때 있음', p: '방 4.2 · 탕 4.3 · 조식 4.4 · 석식 4.6 · 청결 4.2' },
+};
+const dd = (t, v) => `<dt>${t}</dt><dd${/미확인|표기 없음/.test(v) ? ' class="q"' : ''}>${v}</dd>`;
+const more = jl => { const i = RI[jl]; return i ? `<details class="more"><summary>상세보기</summary><dl>${dd('샤워', i.s) + dd('객실 온천', i.r) + dd('식사', i.e) + dd('전세탕', i.z) + dd('공용탕', i.u) + dd('역에서', i.h + (i.k ? ` (직선 ${i.k}km)` : '')) + dd('걸리는 점', i.x) + dd('후기 점수', i.p + ' (じゃらん)')}</dl></details>` : ''; };
 const place = (inDay, pre) => ([s, ko, jp, note, y, t, path, jl]) =>
-  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${jl ? jalan(jl) : agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}${book(jl, path, jp, inDay)}</div></div>`;
+  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${jl ? jalan(jl) : agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}${book(jl, path, jp, inDay)}</div>${more(jl)}</div>`;
 
 // [요일, 날짜, 제목, [[별, 할 일, 태그]], 잠자는 곳]
 const days = [
