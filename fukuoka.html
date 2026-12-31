@@ -84,6 +84,21 @@ summary::-webkit-details-marker{display:none}
 .offrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #efe8da;font-size:14px}
 .offrow:last-child{border-bottom:0}
 .offrow button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:4px;font:inherit;font-size:13px;padding:2px 10px;cursor:pointer}
+/* 호텔 지도·비교표 */
+.hmap{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.hmap [data-h]{cursor:pointer}
+.ht{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px;margin-top:8px}
+.ht td,.ht th{padding:8px;border-bottom:1px solid #efe8da;vertical-align:top;text-align:left}
+.ht th{font-size:12px;color:var(--mute);font-weight:400}
+.ht tr[data-h]{cursor:pointer}.ht tr[data-h] td:last-child{white-space:nowrap}.ht tr.on{background:#fbeee9}
+.ht tr.over td{color:var(--mute)}
+.ht .budget td{font-size:12px;color:var(--red);text-align:center;padding:4px;border-bottom:1px dashed var(--red)}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700}
+.on .pin{background:var(--red)}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.cmp td,.cmp th{padding:4px 2px;text-align:right;border-bottom:1px solid #efe8da;white-space:nowrap}
+.cmp td:first-child,.cmp th:first-child{text-align:left}
+.cmp .lo{color:var(--red);font-weight:700}
 footer{margin-top:40px;font-size:12px;color:var(--mute)}
 </style>
 </head>
@@ -123,7 +138,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
     <b>1.21</b> 하카타 호텔 → <b>1.22</b> 유후인 코토노 카신 ✅ → <b>1.23~24</b> 하카타 호텔
     <div class="sub">같은 호텔로 잡고 유후인엔 작은 가방만. 큰 짐은 호텔에 맡기기.</div>
   </div>
-  <p class="sub" style="margin:14px 0 6px">하카타 비즈니스호텔 · <b>2인 1실 1박</b> 참고가 · 라쿠텐 최저가라 날짜에 따라 달라요· 라쿠텐 최저가는 실제보다 낮게 나올 수 있어요</p>
+  <p class="sub" style="margin:14px 0 6px">하카타·텐진 호텔 · <b>2인 1실 3박</b> = 1.21(목) 1박 + 1.23~25(토~월) 2박 · じゃらん·아고다·트립닷컴 중 날짜별 최저가 합계(세금 포함, 1.1 확인) · 두 번 따로 예약하니 사이트를 섞어도 돼요 · 숙박세 1인 1박 200엔은 현지에서 · 점이나 줄을 누르면 사이트별 가격이 펼쳐져요</p>
   <div id="hotels"></div>
   <div class="card"><b>✅ 1.22(금) 코토노 카신 예약 완료</b><div class="sub">온천 바위탕 딸린 별채 · 배부른 플랜(まんぷく): 와규 철판구이 + 돼지 샤부샤부, 저녁·아침 식당 · <b>47,900엔 현장 결제</b> + 입탕세 1인 250엔 · 체크인 16시 예정(저녁 포함이라 18시까지) · 1.14까지 무료 취소 · 수건 1인 1장뿐이라 챙겨 가기</div></div>
   <p class="sub" style="margin:14px 0 6px">아래는 비교했던 후보 · 유후인 료칸 · 1.22(금) <b>2인 1실 저녁+아침 포함</b> 합계 · じゃらん 실제 가격(12.30 확인) · 이름 누르면 じゃらん 예약 화면 · 입탕세 1인 150~250엔은 현지에서 · 1.22 만실: 리카·소안 코스모스·와잔호·호타루·키라라·하나무라 · 예산 초과: 하나요시·겟토안·와라비노·호테이야·타 리큐</p>
@@ -152,7 +167,7 @@ footer{margin-top:40px;font-size:12px;color:var(--mute)}
   <div class="card" id="cost"></div>
 </details>
 
-<footer>대략값 · 원화는 위 환율 칸 기준 · 2026.12.27 조사 (타베로그, 대한항공 유류할증 공지, 라쿠텐·my-best 숙소 순위)</footer>
+<footer>대략값 · 원화는 위 환율 칸 기준 · 2026.12.27~2027.1.1 조사 (타베로그, 대한항공 유류할증 공지, じゃらん·아고다·트립닷컴 숙소 가격)</footer>
 </main>
 
 <script>
@@ -172,15 +187,66 @@ const agoda = (path, jp, inDay) => path
   ? `https://www.agoda.com/ko-kr/${path}.html?checkIn=${inDay}&los=1&adults=2&rooms=1`
   : 'https://www.google.com/search?q=' + encodeURIComponent(jp + ' agoda');
 
-// [별, 한글 이름, 일본어 이름, 설명, 가격, 태그, 아고다 주소]
-const hotels = [
-  [5, '니시테츠 호텔 크룸 하카타', '西鉄ホテル クルーム博多', '하카타역 4분 · 천연온천 노천탕·대욕장·사우나 · 아고다 8.8 (리뷰 1.5만) · 깔끔 + 온천이라 1순위 · 가격은 아고다·스카이티켓 2인 1실 표시가 기준', '1실 약 31,000~37,500엔', '예약', 'nishitetsu-hotel-croom-hakata/hotel/fukuoka-jp'],
-  [4, '로컬 디자인 앤 호텔 하카타', 'Local Design & HOTEL HAKATA', '기온역 2분 · 2021년 개업, 신축급 · 아고다엔 "AND HOTEL HAKATA"로 나옴 (8.6), 주소로 같은 곳인지 확인', '1실 약 17,900엔~', '', 'hotel-hakata/hotel/fukuoka-jp'],
-  [4, '도미인 프리미엄 하카타 캐널시티앞', 'ドーミーインPREMIUM博多・キャナルシティ前', '기온·나카스 사이 · 천연온천 대욕장, 밤 무료 라멘 · 아고다 8.7 (리뷰 1만)', '확인 필요', '', 'dormy-inn-premium-hakata-canal-city-mae-natural-hot-spring/hotel/fukuoka-jp'],
-  [3, '루트인 하카타역앞', 'ホテルルートイン博多駅前', '하카타역 3분 · 천연온천 대욕장 + 무료 조식', '1실 약 17,100엔~', '', 'hotel-route-inn-hakata-ekimae/hotel/fukuoka-jp'],
-  [3, '레퍼런스 하카타 레이센', 'リファレンス博多冷泉', '기온역 3분 · 모츠나베 미야모토 근처 · 아고다 7.9', '1실 약 14,500엔~', '', 'hotel-reference-reisen-h13843165/hotel/fukuoka-jp'],
-  [3, '리브맥스 하카타 나카스', 'ホテルリブマックス博多中洲', '나카스카와바타역 2분 · 방은 작지만 가성비 · 아고다 7.7', '1실 약 17,000엔~', '', 'hotel-livemax-hakata-nakasu-h13872007/hotel/fukuoka-jp'],
+// 하카타·텐진 호텔 (2027-01-01 확인, 2인 1실 세금 포함 엔) — 같은 호텔에 1.21 1박 + 1.23~25 2박
+// [한글, 일본어, 위도, 경도, 위치, 방, 평점, 1.21 목 1박 {j じゃらん, a 아고다, t 트립닷컴}, 1.23~25 2박 합계 {…}, じゃらん 번호, 메모, 태그]
+// 좌표 = 국토지리원 주소 검색, 평점 = 트립닷컴(10점) · じゃらん(5점)
+const HT = [
+  ['원파이브 마린', 'ザ・ワンファイブマリン福岡', 33.59906, 130.40479, '나카스카와바타역 걸어서 8분 (항구 쪽)', '더블 · 금연', '트립 8.0 (272) · じゃらん 3.7 (47)', { j: 7020, t: 6486 }, { j: 35068, t: 34482 }, 344616, '제일 쌈 · 번화가에서 조금 떨어짐'],
+  ['엔 호텔 하카타', 'EN HOTEL Hakata', 33.59004, 130.4135, '쿠시다신사앞역 4분 · 하카타역 7분 · 캐널시티·나카스 걸어서', '코지 더블(침대 폭은 세미더블) · 금연', '트립 8.8 (1,390) · じゃらん 4.0 (291)', { j: 11860, t: 10438 }, { j: 41080, a: 31134, t: 36147 }, 377703, '토~월은 아고다가 1만엔 쌈 · 위치 좋음', '추천'],
+  ['후쿠오카 아티 인', '福岡アルティ・イン', 33.58864, 130.4042, '텐진미나미역 3분 · 텐진 쇼핑 바로', '세미더블 · 1.23~은 흡연실만 남음', '트립 8.7 (301) · じゃらん 4.2 (5,394)', { j: 9800, a: 10167, t: 10261 }, { j: 32100, a: 33666, t: 33800 }, 320388, '2성급 · 금연실이 다시 나오면 후보'],
+  ['서드 플레이스 하카타', 'ホテルサードプレイス博多', 33.59543, 130.42076, '하카타역 지쿠시 출구(뒤쪽) 7분', '세미더블 · 금연', '트립 8.7 (928) · じゃらん 4.0 (2,832)', { j: 11256, t: 11779 }, { j: 32346 }, 367615, '역 뒤쪽이라 조용하지만 볼거리 적음'],
+  ['스마트 플레이스 인 하카타 기온', 'SMART PLACE iNN 博多祇園', 33.59383, 130.4118, '기온역 4분 · 쿠시다 신사 옆', '방 종류 확인 필요', '트립 8.8 (115) · 2026년 개업', { j: 14580, a: 11233 }, { j: 43200, a: 33012 }, 351277, 'じゃらん은 현장 결제만'],
+  ['라 포레스타', 'ホテル ラ フォレスタ by RIGNA', 33.59212, 130.42213, '하카타역 지쿠시 출구 2분 · 유후인 버스 타는 버스터미널 걸어서 5분', '새 별관(아넥스) 더블 · 금연', '트립 8.6 (462) · じゃらん 4.1 (1,866)', { j: 12850, a: 11492, t: 11077 }, { j: 39600, t: 34134 }, 350432, '침대가 넓은 더블 · 유후인 가는 날 편함', '추천'],
+  ['아파 하카타역앞 3초메', 'アパホテル〈博多駅前3丁目〉', 33.58683, 130.41489, '하카타역 8분 · 쿠시다신사앞역 6분', '스탠더드(2인)', '트립 8.4 (27) · じゃらん 4.2 (137)', { j: 15840, t: 15840 }, { j: 37106, t: 37260 }, 361865, '아파 호텔은 방이 아주 작은 편'],
+  ['다이와 로이넷 하카타 기온', 'ダイワロイネットホテル博多祇園', 33.59352, 130.41348, '기온역 1분 · 하카타역 8분', '더블 (트립 최저가는 흡연실, 금연 확인)', '트립 8.9 (843) · じゃらん 4.0 (2,261)', { a: 15067, t: 14900 }, { j: 44650, a: 39364, t: 40800 }, 303337, '예산 딱 맞음'],
+  ['슈퍼호텔 인 하카타', 'スーパーホテルInn博多', 33.59812, 130.41162, '고후쿠마치역 2분 · 나카스까지 걸어서 10분', '방 종류 확인 필요', 'じゃらん 4.1 (1,586)', { j: 14400 }, { j: 40300 }, 320086, 'じゃらん은 현장 결제만'],
+  ['아파 리조트 하카타역 동쪽', 'アパホテル&リゾート〈博多駅東〉', 33.59052, 130.42453, '하카타역 4분 (지쿠시 쪽)', '스탠더드(2인) · 금연', '트립 9.1 (100) · じゃらん 4.2 (1,013)', { j: 17954, a: 17242, t: 18000 }, { j: 42408, a: 39832, t: 42840 }, 300665, '예산 조금 넘음'],
+  ['아파 하카타 기온역앞', 'アパホテル〈博多祇園駅前〉', 33.5933, 130.41501, '기온역 1분', '스탠더드(2인) · 금연', '트립 9.0 (33) · じゃらん 4.2 (329)', { j: 17954, a: 17098, t: 18000 }, { j: 40140, a: 40094 }, 306490, '예산 조금 넘음'],
 ];
+const SITE = { j: 'じゃらん', a: '아고다', t: '트립' };
+const low = o => Object.entries(o).reduce((b, e) => !b || e[1] < b[1] ? e : b, null);   // [사이트, 가격]
+const HTS = HT.map(h => ({ h, th: low(h[7]), sa: low(h[8]) })).map(o => ({ ...o, sum: o.th[1] + o.sa[1] })).sort((a, b) => a.sum - b.sum);
+const BUDGET = 54900;   // 1박 15만원 × 3박 (100엔=820원)
+const jlUrl = (id, d, n) => `https://www.jalan.net/yad${id}/plan/?screenId=UWW3001&stayYear=2027&stayMonth=1&stayDay=${d}&stayCount=${n}&roomCount=1&adultNum=2`;
+const gq = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+// 지도: 위도·경도 → 화면 좌표 (1px ≈ 5m)
+const PX = lon => Math.round((lon - 130.3975) * 18550), PY = lat => Math.round((33.6015 - lat) * 22200);
+// [역, 위도, 경도, 글자 x·y 위치(점 기준), 정렬]
+const ST = [['텐진', 33.5915, 130.3993, 7, 16], ['텐진미나미', 33.5874, 130.4018, 7, 16], ['나카스카와바타', 33.5943, 130.4070, -6, -9, 'end'], ['기온', 33.5925, 130.4140, 7, 16], ['하카타역', 33.5897, 130.4207, 7, 16], ['고후쿠마치', 33.5961, 130.4119, 7, 16], ['캐널시티·쿠시다', 33.5895, 130.4112, 7, 16]];
+const LINES = [['#f08a24', [[33.5915, 130.3993], [33.5943, 130.4070], [33.5925, 130.4140], [33.5897, 130.4207], [33.5875, 130.4290]]],
+  ['#2fa84f', [[33.5874, 130.4018], [33.5895, 130.4112], [33.5897, 130.4207]]],
+  ['#2a6fdb', [[33.5943, 130.4070], [33.5961, 130.4119], [33.6010, 130.4160]]]];
+let hSel = -1;
+function renderHotels() {
+  const pts = l => l.map(([la, lo]) => PX(lo) + ',' + PY(la)).join(' ');
+  const map = `<svg class="hmap" viewBox="0 0 540 345" role="img" aria-label="호텔 위치 지도">
+    ${LINES.map(([c, l]) => `<polyline points="${pts(l)}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".45"/>`).join('')}
+    <text x="8" y="16" font-size="11" fill="#8a8170">지하철 <tspan fill="#f08a24">━ 공항선</tspan> <tspan fill="#2fa84f">━ 나나쿠마선</tspan> <tspan fill="#2a6fdb">━ 하코자키선</tspan> · 회색 = 예산 넘음</text>
+    <circle cx="${PX(130.4053)}" cy="${PY(33.5920)}" r="5" fill="#e0482d" opacity=".5"/><text x="${PX(130.4053) - 40}" y="${PY(33.5920) + 18}" font-size="11" fill="#8a8170">나카스 강변</text>
+    <rect x="${PX(130.4192) - 5}" y="${PY(33.5911) - 5}" width="10" height="10" fill="#e0482d"/><text x="${PX(130.4192) - 14}" y="${PY(33.5911) + 22}" text-anchor="end" font-size="11" fill="#e0482d">유후인 버스 ▸</text>
+    ${ST.map(([n, la, lo, dx, dy, an = 'start']) => `<rect x="${PX(lo) - 4}" y="${PY(la) - 4}" width="8" height="8" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><text x="${PX(lo) + dx}" y="${PY(la) + dy}" text-anchor="${an}" font-size="12" font-weight="700" fill="#1d2b4f">${n}</text>`).join('')}
+    ${HTS.map((o, i) => { const on = i === hSel, x = PX(o.h[3]), y = PY(o.h[2]);
+      return `<g data-h="${i}"><circle cx="${x}" cy="${y}" r="${on ? 15 : 12}" fill="${on ? '#e0482d' : o.sum > BUDGET ? '#8a8170' : '#1d2b4f'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${i + 1}</text>${on ? `<text x="${x}" y="${y - 20}" text-anchor="middle" font-size="13" font-weight="700" fill="#e0482d" stroke="#fffdf8" stroke-width="4" paint-order="stroke">${o.h[0]}</text>` : ''}</g>`; }).join('')}
+  </svg>`;
+  const cell = (o, k) => { const v = o[k], m = low(o)[1]; return `<td${v === m ? ' class="lo"' : ''}>${v ? v.toLocaleString('ko-KR') : '-'}</td>`; };
+  const rows = HTS.map((o, i) => { const [ko, jp, , , where, room, rate, th, sa, jl, note, tag] = o.h;
+    const line = (i > 0 && HTS[i - 1].sum <= BUDGET && o.sum > BUDGET) ? '<tr class="budget"><td colspan="3">여기부터 예산(1박 15만원) 넘음</td></tr>' : '';
+    const det = i !== hSel ? '' : `<tr class="on"><td></td><td colspan="2"><div class="sub">${jp} · ${room} · ${rate}</div>
+      <table class="cmp"><tr><th></th><th>じゃらん</th><th>아고다</th><th>트립</th></tr>
+      <tr><td>1.21 목 1박</td>${['j', 'a', 't'].map(k => cell(th, k)).join('')}</tr>
+      <tr><td>1.23~25 2박</td>${['j', 'a', 't'].map(k => cell(sa, k)).join('')}</tr></table>
+      <div class="sub">${note} · 예약 <a href="${jlUrl(jl, 21, 1)}" target="_blank">じゃらん 1.21</a> · <a href="${jlUrl(jl, 23, 2)}" target="_blank">じゃらん 1.23~25</a> · <a href="${gq(jp + ' agoda')}" target="_blank">아고다</a> · <a href="${gq(jp + ' trip.com')}" target="_blank">트립닷컴</a></div></td></tr>`;
+    return line + `<tr data-h="${i}" class="${i === hSel ? 'on' : ''}${o.sum > BUDGET ? ' over' : ''}"><td><b class="pin">${i + 1}</b></td><td><b>${ko}</b>${tags(tag)}<div class="sub">${where}</div></td>
+      <td>${price(o.sum.toLocaleString('ko-KR') + '엔')}<div class="sub" style="text-align:right">${SITE[o.th[0]]}${o.th[0] === o.sa[0] ? '' : '+' + SITE[o.sa[0]]}</div></td></tr>` + det; }).join('');
+  $('hotels').innerHTML = map + `<table class="ht"><tr><th></th><th>호텔 · 위치</th><th style="text-align:right">3박 최저</th></tr>${rows}</table>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-h]');
+  if (!b) return;
+  hSel = +b.dataset.h === hSel ? -1 : +b.dataset.h;
+  renderHotels();
+  $('hotels').querySelectorAll('.krw').forEach(k => k.textContent = krw(k.dataset.y));
+});
 // [별, 한글 이름, 일본어 이름, 설명, 가격(じゃらん 1/22 2인 저녁+아침 합계), 태그, 아고다 주소, じゃらん 번호] — 2026-12-30 확인
 const ryokan = [
   [5, '누루카와 온천', '御宿 ぬるかわ温泉 由布院', '역 걸어서 15분·차 5분 · 방 노천탕 · 남녀 노천 + 가족탕 · 픽업 없음 · じゃらん 4.3 (689) · 가성비 1위', '2식 37,100엔', '', 'oyado-nurukawa-onsen-h97549304/hotel/yufu-jp', 380991],
@@ -338,7 +404,7 @@ const xBtn = id => `<button class="x" data-off="${encodeURIComponent(id)}" title
 function render() {
   const offs = [];
   const keep = (list, id, where, label) => list.filter(it => isOn(id(it)) || (offs.push([id(it), where, label(it)]), false));
-  $('hotels').innerHTML = keep(hotels, h => 'h:' + h[1], '호텔', h => h[1]).map(place('2027-01-21', 'h:')).join('');
+  renderHotels();
   $('ryokan').innerHTML = keep(ryokan, h => 'r:' + h[1], '료칸', h => h[1]).map(place('2027-01-22', 'r:')).join('');
   $('days').innerHTML = days.map(([w, d, title, items, stay], i) => `
     <div class="day"><div class="no serif"><b>${i + 1}</b><span>${d} ${w}</span></div>
@@ -369,7 +435,7 @@ document.addEventListener('click', e => {
 });
 
 // 비용 (1인, 만원, 환율 950 기준) [항목, 최소, 최대, 엔으로 내는 돈이면 true → 환율 따라 바뀜]
-const cost = [['항공', 27, 37], ['호텔 3박', 21, 53, true], ['료칸 1박', 23, 23, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
+const cost = [['항공', 27, 37], ['호텔 3박', 20, 27, true], ['료칸 1박', 23, 23, true], ['식비', 30, 30, true], ['교통·체험', 18, 18, true], ['기타', 3, 3]];
 function update() {
   const r = S.rate;
   R = r;
