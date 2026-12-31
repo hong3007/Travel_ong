@@ -39,6 +39,9 @@ h2{font-size:14px;color:#8a9a95;margin:22px 0 10px;font-weight:600}
 <script>
 // 여행 추가는 Claude와 대화하면서 여기 한 줄씩 넣는다. [이름, 시작일, 끝일, 주소, 국내/해외, 타일 그림(svg)]
 const trips = [
+  // 날짜가 없는 타일(아무 날이나 쓰는 페이지)은 시작일 자리를 비우고 끝일 자리에 설명을 적는다
+  ['해 뜨는 노지', '', '동탄에서 차로 1시간 안', 'sunrise.html', '국내',
+    '<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#2a3a78"/><stop offset=".62" stop-color="#ff9a70"/></linearGradient></defs><rect width="100" height="100" fill="url(#dawn)"/><circle cx="64" cy="52" r="15" fill="#fff1cf"/><path d="M0 58L18 54L34 57L52 53L74 57L100 52V100H0Z" fill="#4a3558"/><path d="M0 64H100V100H0Z" fill="#1b2350"/>'],
   ['후쿠오카', '2027-01-21', '2027-01-25', 'fukuoka.html', '해외',
     '<rect width="100" height="100" fill="#1d2b4f"/><circle cx="68" cy="34" r="22" fill="#e0482d"/><g fill="#fff" opacity=".9"><rect x="44" y="52" width="48" height="5"/><rect x="51" y="62" width="34" height="3"/><rect x="56" y="52" width="5" height="30"/><rect x="75" y="52" width="5" height="30"/></g>'],
   ['치앙마이', '2026-10-31', '2026-11-06', 'chiangmai.html', '해외',
@@ -47,23 +50,24 @@ const trips = [
 const day = s => new Date(s + 'T00:00:00');
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const label = ([, a, b]) => {
+  if (!a) return '아무 날이나';
   const d = Math.round((day(a) - today) / 864e5);
   return d > 0 ? 'D-' + d : day(b) >= today ? '여행 중 ✈️' : '다녀옴';
 };
 const fmt = s => s.slice(2).replace(/-/g, '.').replace(/\.0/g, '.');
 const nights = ([, a, b]) => Math.round((day(b) - day(a)) / 864e5);
 // 다가오는 여행이 먼저, 다녀온 여행은 최근 순
-const sorted = [...trips].sort((x, y) => {
+const sorted = [...trips.filter(t => !t[1]), ...trips.filter(t => t[1]).sort((x, y) => {
   const px = day(x[2]) < today, py = day(y[2]) < today;
   return px !== py ? px - py : px ? day(y[1]) - day(x[1]) : day(x[1]) - day(y[1]);
-});
+})];
 document.getElementById('list').innerHTML = ['국내', '해외'].map(g => {
   const list = sorted.filter(t => t[4] === g);
   return `<h2>${g === '국내' ? '🇰🇷 국내' : '✈️ 해외'}</h2>` + (list.length ? `<div class="tiles">${list.map(t => {
     const past = day(t[2]) < today;
     return `<a class="tile${past ? ' past' : ''}" href="${t[3]}"><svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${t[5]}</svg>
       <span class="dd" style="color:${past ? '#8a9a95' : '#e0482d'}">${label(t)}</span>
-      <b>${t[0]}</b><small>${fmt(t[1])} ~ ${fmt(t[2])} · ${nights(t)}박 ${nights(t) + 1}일</small></a>`;
+      <b>${t[0]}</b><small>${t[1] ? `${fmt(t[1])} ~ ${fmt(t[2])} · ${nights(t)}박 ${nights(t) + 1}일` : t[2]}</small></a>`;
   }).join('')}</div>` : '<div class="none">아직 없음</div>');
 }).join('');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
