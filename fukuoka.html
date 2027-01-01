@@ -108,6 +108,10 @@ main{padding-bottom:110px}
 .plan button span{display:block;font-size:11px;opacity:.75}
 #toast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(640px,calc(100% - 16px));background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.28);z-index:9}
 #toast b{font-size:16px}#toast .m{opacity:.75;font-size:12px}
+.eat{width:18px;height:18px;accent-color:var(--red);margin:0 6px 0 0;vertical-align:-3px;cursor:pointer}
+#fin ul{margin:4px 0 0;padding:0;list-style:none}#fin li{padding:3px 0;border-bottom:1px solid #efe8da}#fin li:last-child{border-bottom:0}
+#fin h4{margin:0 0 2px;font-size:15px}
+#toast a{color:#fff;font-weight:700;margin-left:6px}
 .ab{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;background:#fde8e4;color:var(--red);margin-left:4px;vertical-align:1px}
 </style>
 </head>
@@ -122,7 +126,7 @@ main{padding-bottom:110px}
   </div>
 </header>
 <div class="plan" id="plan"><button data-plan="A">1.21 목 출발<span>4박 5일 · 호텔 3박</span></button><button data-plan="B">1.22 금 출발<span>3박 4일 · 호텔 2박</span></button></div>
-<div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름 → 구글맵(평점) · 숙소 줄을 누르면 그 숙소로 골라지고 아래에 총액이 떠요</div>
+<div class="legend">★★★★★ 꼭 · ★★★★☆ 강추 · ★★★☆☆ 시간 되면 · <span class="tag r">예약</span> 미리 예약 · 가게 이름 → 구글맵(평점) · ☐ 체크 = 고르기(숙소·료칸은 하나씩, 먹을 곳은 여러 개) → 맨 아래 최종안 · 아래 띠에 총합계</div>
 <label class="rate">환율 100엔 = <input id="rate" type="number" inputmode="decimal" min="1" step="1" value="820"> 원 <span class="sub">고치면 원화가 바로 다시 계산돼요</span></label>
 <div class="sub" id="sync"></div>
 
@@ -159,13 +163,13 @@ main{padding-bottom:110px}
 
 <details class="sec" open data-sec="먹거리">
   <summary class="sh"><b class="serif">먹거리</b><i>食</i></summary>
-  <p class="sub" style="margin:-4px 0 12px">숫자는 타베로그(일본 1위 맛집 사이트) 점수. 3.5 이상이면 현지 맛집, <span class="tag b">백명점</span>은 장르별 전국 100곳. 구글맵은 4.0 이상 + 리뷰 수백 개면 OK.</p>
+  <p class="sub" style="margin:-4px 0 12px">숫자는 타베로그(일본 1위 맛집 사이트) 점수. 3.5 이상이면 현지 맛집, <span class="tag b">백명점</span>은 장르별 전국 100곳. 구글맵은 4.0 이상 + 리뷰 수백 개면 OK. <b>☐를 체크하면 맨 아래 최종안에 들어가요.</b></p>
   <div id="food"></div>
 </details>
 
 <details class="sec" open data-sec="디저트">
   <summary class="sh"><b class="serif">빵·디저트 투어</b><i>甘</i></summary>
-  <p class="sub" style="margin:-4px 0 10px">점수 = 타베로그(일본 현지) 45% + 구글 25% + 한국 블로그 30% (+백명점 5점) · 타베로그 3.0→0점·3.8→100점 · 구글 3.5→0점·4.5→100점 · 블로그 = 네이버 후기 170개(2026.10~12) 중 그 가게가 나온 글 수 ÷ 최다(20개) · 줄을 누르면 주소·영업시간이 펼쳐져요</p>
+  <p class="sub" style="margin:-4px 0 10px">점수 = 타베로그(일본 현지) 45% + 구글 25% + 한국 블로그 30% (+백명점 5점) · 타베로그 3.0→0점·3.8→100점 · 구글 3.5→0점·4.5→100점 · 블로그 = 네이버 후기 170개(2026.10~12) 중 그 가게가 나온 글 수 ÷ 최다(20개) · 줄을 누르면 주소·영업시간이 펼쳐져요 · <b>☐ 체크 = 최종안에 넣기</b></p>
   <div id="sweets"></div>
 </details>
 
@@ -178,6 +182,12 @@ main{padding-bottom:110px}
 <details class="sec" open data-sec="비용">
   <summary class="sh"><b class="serif">비용</b><i>費用</i></summary>
   <div class="card" id="cost"></div>
+</details>
+
+<details class="sec" open data-sec="최종안" id="final">
+  <summary class="sh"><b class="serif">최종안</b><i>決定</i></summary>
+  <p class="sub" style="margin:-4px 0 10px">① 맨 위에서 출발일 누르기 → ② 일반 숙소·료칸 ☐ 체크 → ③ 먹을 곳·디저트 ☐ 체크. 고른 것만 여기에 모여요. 둘이 같이 봐요.</p>
+  <div id="fin"></div>
 </details>
 
 <footer>대략값 · 원화는 위 환율 칸 기준 · 2026.12.27~2027.1.1 조사 (타베로그, 대한항공 유류할증 공지, じゃらん·아고다·트립닷컴·에어비앤비 숙소 가격, 유후인 버스 시각)</footer>
@@ -225,6 +235,11 @@ const HT = [
   ['토코 스테이', '【하카타역 도보 10분】공항 접근성 우수｜침대 2개', 33.594, 130.42578, '하카타역 10분 (지쿠시 쪽)', '23.8㎡ · 싱글 2개(폭 100cm)', '에어비앤비 4.74 (163) · 슈퍼호스트', {}, { b: 38874 }, 'ab1580066721566375466', ''],
   ['텐진미나미 24㎡ 아파트', '[지하철 텐진 미나미역에서 도보 5분] 24.0㎡/더블 침대 1개', 33.5865, 130.404, '텐진미나미역 5분', '24㎡ · 더블 침대', '에어비앤비 4.74 (203)', {}, { b: 41845 }, 'ab1152649698155085846', ''],
   ['호텔 레퍼런스 하카타역', 'JR 하카타역 하카타 출구에서 도보 약 8분 · 더블 침대 1개, 24㎡', 33.5862, 130.4178, '하카타역 8분', '24㎡ · 더블 침대 · 무인 호텔형', '에어비앤비 4.78 (68)', { b: 15400 }, { b: 45100 }, 'ab1648945199335257681', '짐 보관 안 됨 · 1.18까지 무료 취소'],
+  // 넓힌 범위(시내 바깥 1~3정거장, 2027-01-01): 더블·퀸 침대 + 역 걸어서 10분 이내만, 숙소 페이지에서 날짜별 총액 확인
+  ['다카미야 와카바 코옵', '와카바 코옵 · 니시테츠 다카미야역 근처', 33.56658, 130.41993, '니시테츠 다카미야역 걸어서 10분쯤 · 텐진까지 전철 6분쯤 · 나카스에서 3.3km', '더블 + 소파베드', '에어비앤비 4.51 (70)', { b: 12200 }, { b: 24580 }, 'ab1638865978371222320', '예약 후 24시간만 무료 취소 · 밤에 약간 시끄럽다는 후기'],
+  ['오호리 하우스', 'Ohori House · 오호리 공원 근처', 33.59365, 130.37734, '오호리 공원 바로 옆 · 역 걸어서 5~7분(후기) · 텐진까지 지하철 5분쯤 · 나카스에서 2.7km', '더블', '에어비앤비 4.82 (144)', {}, { b: 28552 }, 'ab1454897543285998433', '예약 후 24시간만 무료 취소 · 조용한 주택가'],
+  ['벳푸역 퀸룸', '후쿠오카 나나쿠마선 벳푸역 도보 3분', 33.5739, 130.371, '지하철 벳푸역 3분 · 텐진까지 10분쯤 · 나카스에서 4.0km', '퀸 침대', '에어비앤비 4.77 (35)', {}, { b: 28092 }, 'ab1563550618335149116', '체크인 전·후 짐 보관 안 됨 · 예약 후 24시간만 무료 취소'],
+  ['히라오 더블룸', '니시테츠 히라오역 도보 3분', 33.5704, 130.3994, '니시테츠 히라오역 3분 · 텐진까지 전철 3분 · 나카스에서 2.7km', '더블 + 슈퍼싱글', '에어비앤비 5.0 (후기 5개뿐)', {}, { b: 30256 }, 'ab1791165330128862973', '1.18까지 무료 취소'],
 ];
 const SITE = { j: 'じゃらん', a: '아고다', t: '트립', b: '에어비앤비' };
 const low = o => Object.entries(o).reduce((b, e) => !b || e[1] < b[1] ? e : b, null);   // [사이트, 가격], 빈방 없으면 null
@@ -235,13 +250,15 @@ const PLAN = {
   A: { ttl: '후쿠오카 4박 5일', when: '2027. 1. 21 (목) — 1. 25 (월) · 2인 · 첫 일본 여행', n: 3, budget: 54900, food: 30, move: 18,
     fly: '약 1시간 20분 · 1.21(목) 오전 출발 / 1.25(월) 저녁 출발 · 위탁수하물 포함 확인 · 1인 왕복 약 27~37만원',
     stay: '<b>1.21</b> 하카타 숙소 → <b>1.22</b> 유후인 코토노 카신 ✅ → <b>1.23~24</b> 하카타 숙소<div class="sub">같은 호텔로 잡고 유후인엔 작은 가방만, 큰 짐은 호텔에 맡기기. 에어비앤비는 1.22에 방을 비워야 하고 짐을 못 맡기는 곳이 많아요.</div>',
-    hsub: '하카타·텐진 숙소 · <b>2인 1실 3박</b> = 1.21(목) 1박 + 1.23~25(토~월) 2박 · 날짜별 최저가 합계 · 두 번 따로 예약하니 사이트를 섞어도 돼요 · 에어비앤비는 1.21에도 빈방이 있는 3곳만' },
+    hsub: '하카타·텐진 숙소 · <b>2인 1실 3박</b> = 1.21(목) 1박 + 1.23~25(토~월) 2박 · 날짜별 최저가 합계 · 두 번 따로 예약하니 사이트를 섞어도 돼요 · 에어비앤비는 1.21에도 빈방이 있는 4곳만' },
   B: { ttl: '후쿠오카 3박 4일', when: '2027. 1. 22 (금) — 1. 25 (월) · 2인 · 첫 일본 여행', n: 2, budget: 36600, food: 24, move: 17,
     fly: '약 1시간 20분 · 1.22(금) <b>아침 일찍</b> 출발 → 공항 국제선 터미널에서 유후인 직행 버스(ゆふいん号) 9:08→10:59 또는 11:38→13:17 · 1.25(월) 저녁 출발 · 1인 왕복 약 27~37만원 (금요일 출발 값은 따로 확인)',
     stay: '<b>1.22</b> 공항에서 바로 유후인 코토노 카신 ✅ → <b>1.23~24</b> 하카타 숙소<div class="sub">첫날 호텔이 없어서 캐리어도 유후인까지 같이 가요(버스 짐칸). 짐은 작게.</div>',
     hsub: '하카타·텐진 숙소 · <b>2인 1실 2박</b> = 1.23~25(토~월) · 사이트별 최저가' },
 };
-const RYO = 47900 + 250 * 2;   // 코토노 카신 まんぷく 플랜 + 입탕세 2인
+const BOOKED = '코토노 카신';   // 예약한 료칸 (まんぷく 플랜)
+// 고른 료칸 [이름, 2식 가격 + 입탕세 2인] — 안 골랐으면 null
+const ryoPick = () => { const r = ryokan.find(r => r[1] === S.ryo); return r ? [r[1], +r[4].match(/[\d,]+(?=엔)/)[0].replace(/,/g, '') + 250 * 2, r[7]] : null; };
 // 지금 출발일의 숙소 목록 (싼 순). A는 1.21에도 빈방이 있어야 함
 const hlist = () => HT.map(h => ({ h, th: low(h[7]), sa: low(h[8]) })).filter(o => S.plan === 'B' || o.th)
   .map(o => ({ ...o, sum: o.sa[1] + (S.plan === 'A' ? o.th[1] : 0) })).sort((a, b) => a.sum - b.sum);
@@ -256,7 +273,7 @@ const LINES = [['#f08a24', [[33.5915, 130.3993], [33.5943, 130.4070], [33.5925, 
   ['#2a6fdb', [[33.5943, 130.4070], [33.5961, 130.4119], [33.6010, 130.4160]]]];
 function renderHotels() {
   const HTS = hlist(), P = PLAN[S.plan], BUDGET = P.budget, A = S.plan === 'A';
-  const hSel = HTS.findIndex(o => o.h[0] === S.pick);
+  const hSel = HTS.findIndex(o => o.h[0] === hOpen), pkI = HTS.findIndex(o => o.h[0] === S.pick);
   const pts = l => l.map(([la, lo]) => PX(lo) + ',' + PY(la)).join(' ');
   const map = `<svg class="hmap" viewBox="0 0 540 390" role="img" aria-label="숙소 위치 지도">
     ${LINES.map(([c, l]) => `<polyline points="${pts(l)}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".45"/>`).join('')}
@@ -264,9 +281,9 @@ function renderHotels() {
     <circle cx="${PX(130.4053)}" cy="${PY(33.5920)}" r="5" fill="#e0482d" opacity=".5"/><text x="${PX(130.4053) - 40}" y="${PY(33.5920) + 18}" font-size="11" fill="#8a8170">나카스 강변</text>
     <rect x="${PX(130.4192) - 5}" y="${PY(33.5911) - 5}" width="10" height="10" fill="#e0482d"/><text x="${PX(130.4192) - 14}" y="${PY(33.5911) + 22}" text-anchor="end" font-size="11" fill="#e0482d">유후인 버스 ▸</text>
     ${ST.map(([n, la, lo, dx, dy, an = 'start']) => `<rect x="${PX(lo) - 4}" y="${PY(la) - 4}" width="8" height="8" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><text x="${PX(lo) + dx}" y="${PY(la) + dy}" text-anchor="${an}" font-size="12" font-weight="700" fill="#1d2b4f">${n}</text>`).join('')}
-    ${HTS.map((o, i) => { const on = i === hSel, x = PX(o.h[3]), y = PY(o.h[2]);
+    ${HTS.map((o, i) => { const on = i === pkI, x0 = PX(o.h[3]), y0 = PY(o.h[2]), x = Math.max(14, Math.min(526, x0)), y = Math.max(34, Math.min(376, y0)), far = x !== x0 || y !== y0;   // 지도 밖은 가장자리에 점선으로
       const c = on ? '#e0482d' : o.sum > BUDGET ? '#8a8170' : '#1d2b4f', ab = isAb(o.h) && !on;
-      return `<g data-h="${i}"><circle cx="${x}" cy="${y}" r="${on ? 15 : 12}" fill="${ab ? '#fff' : c}" stroke="${ab ? c : '#fff'}" stroke-width="${ab ? 3 : 2}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ab ? c : '#fff'}">${i + 1}</text>${on ? `<text x="${x}" y="${y - 20}" text-anchor="middle" font-size="13" font-weight="700" fill="#e0482d" stroke="#fffdf8" stroke-width="4" paint-order="stroke">${o.h[0]}</text>` : ''}</g>`; }).join('')}
+      return `<g data-h="${i}"><circle cx="${x}" cy="${y}" r="${on ? 15 : 12}" fill="${ab ? '#fff' : c}" stroke="${ab ? c : '#fff'}" stroke-width="${ab ? 3 : 2}"${far ? ' stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ab ? c : '#fff'}">${i + 1}</text>${on ? `<text x="${x}" y="${y - 20}" text-anchor="${x < 120 ? 'start' : x > 420 ? 'end' : 'middle'}" font-size="13" font-weight="700" fill="#e0482d" stroke="#fffdf8" stroke-width="4" paint-order="stroke">${o.h[0]}</text>` : ''}</g>`; }).join('')}
   </svg>`;
   const cell = (o, k) => { const v = o[k], m = low(o)[1]; return `<td${v === m ? ' class="lo"' : ''}>${v ? v.toLocaleString('ko-KR') : '-'}</td>`; };
   const rows = HTS.map((o, i) => { const [ko, jp, , , where, room, rate, th, sa, jl, note, tag] = o.h;
@@ -279,16 +296,16 @@ function renderHotels() {
       ${A ? `<tr><td>1.21 목 1박</td>${ks.map(k => cell(th, k)).join('')}</tr>` : ''}
       <tr><td>1.23~25 2박</td>${ks.map(k => cell(sa, k)).join('')}</tr></table>
       <div class="sub">${note ? note + ' · ' : ''}예약 ${links}</div></td></tr>`;
-    return line + `<tr data-h="${i}" class="${i === hSel ? 'on' : ''}${o.sum > BUDGET ? ' over' : ''}"><td><b class="pin">${i + 1}</b></td><td>${i === hSel ? '✓ ' : ''}<b>${ko}</b>${isAb(o.h) ? '<span class="ab">에어비앤비</span>' : ''}${tags(tag)}<div class="sub">${where}</div></td>
+    return line + `<tr data-h="${i}" class="${i === pkI || i === hSel ? 'on' : ''}${o.sum > BUDGET ? ' over' : ''}"><td><b class="pin">${i + 1}</b></td><td>${box('pick', ko)}<b>${ko}</b>${isAb(o.h) ? '<span class="ab">에어비앤비</span>' : ''}${tags(tag)}<div class="sub">${where}</div></td>
       <td>${price(o.sum.toLocaleString('ko-KR') + '엔')}<div class="sub" style="text-align:right">${A && o.th[0] !== o.sa[0] ? SITE[o.th[0]] + '+' : ''}${SITE[o.sa[0]]}</div></td></tr>` + det; }).join('');
   $('hotels').innerHTML = map + `<table class="ht"><tr><th></th><th>숙소 · 위치</th><th style="text-align:right">${P.n}박 최저</th></tr>${rows}</table>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-h]');
-  if (!b) return;
+  if (!b || e.target.closest('.eat')) return;   // 체크칸은 고르기, 줄·점은 펼치기
   const name = hlist()[+b.dataset.h].h[0];
-  S.pick = S.pick === name ? '' : name;      // 다시 누르면 고르기 취소
-  renderHotels(); update(); push();
+  hOpen = hOpen === name ? '' : name;
+  renderHotels();
 });
 // 빵·디저트 (2027-01-01 수집) [한글, 구글맵 검색어, 위치, 특징, 영업·휴무, 타베로그, 리뷰 수, 구글, 리뷰 수, 한국 블로그 언급 글 수, 백명점, 타베로그 주소, 일본 주소]
 const SW = [
@@ -327,7 +344,7 @@ const clip = v => Math.max(0, Math.min(100, v));
 const swScore = s => Math.round(0.45 * clip((s[5] - 3) / 0.8 * 100) + 0.25 * clip((s[7] - 3.5) * 100) + 0.30 * s[9] / KMAX * 100 + (s[10] ? 5 : 0));
 const SWS = SW.map(s => ({ s, p: swScore(s) })).sort((a, b) => b.p - a.p);
 const AREA = { 쿠시다신사앞역: '기온', 나카스카와바타역: '나카스', 야쿠인오도리역: '야쿠인', 텐진미나미역: '텐진', 오호리코엔역: '오호리', 고후쿠마치역: '고후쿠마치', 기온역: '기온', 롯폰마츠역: '롯폰마츠', 와타나베도리역: '텐진' };
-let dSel = -1;
+let dSel = -1, hOpen = '';   // 펼친 줄 (이 기기에서만)
 function renderSweets() {
   $('sweets').innerHTML = `<table class="ht"><tr><th></th><th>가게 · 특징</th><th style="text-align:right">점수</th></tr>${SWS.map(({ s, p }, i) => {
     const [ko, q, where, feat, hrs, T, Tn, G, Gn, K, hy, tb, addr] = s;
@@ -336,12 +353,12 @@ function renderSweets() {
       <dt class="sub">주소</dt><dd style="margin:0">${addr}</dd>
       <dt class="sub">평점</dt><dd style="margin:0">타베로그 ${T.toFixed(2)} (${Tn.toLocaleString('ko-KR')}) · 구글 ${G} (${Gn.toLocaleString('ko-KR')}) · 한국 블로그 ${K}/170글</dd></dl>
       <div class="sub" style="margin-top:6px"><a href="${map(q)}" target="_blank">구글맵</a> · <a href="${tb}" target="_blank">타베로그</a></div></td></tr>`;
-    return `<tr data-d="${i}" class="${i === dSel ? 'on' : ''}"><td><b class="pin">${i + 1}</b></td><td><b>${ko}</b>${hy ? `<span class="tag b">${hy}</span>` : ''}<div class="sub">${feat}</div></td>
+    return `<tr data-d="${i}" class="${i === dSel ? 'on' : ''}"><td><b class="pin">${i + 1}</b></td><td>${box('eat', 's:' + ko)}<b>${ko}</b>${hy ? `<span class="tag b">${hy}</span>` : ''}<div class="sub">${feat}</div></td>
       <td style="text-align:right"><b class="big serif" style="font-size:19px">${p}</b><div class="sub" style="white-space:nowrap">${AREA[where.split(' ')[0]] || where.split(' ')[0]}</div></td></tr>` + det; }).join('')}</table>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-d]');
-  if (!b) return;
+  if (!b || e.target.closest('.eat')) return;   // 체크칸은 줄 펼치기와 따로
   dSel = +b.dataset.d === dSel ? -1 : +b.dataset.d;
   renderSweets();
 });
@@ -386,7 +403,7 @@ const RI = {
 const dd = (t, v) => `<dt>${t}</dt><dd${/미확인|표기 없음/.test(v) ? ' class="q"' : ''}>${v}</dd>`;
 const more = jl => { const i = RI[jl]; return i ? `<details class="more"><summary>상세보기</summary><dl>${dd('샤워', i.s) + dd('객실 온천', i.r) + dd('식사', i.e) + dd('전세탕', i.z) + dd('공용탕', i.u) + dd('역에서', i.h + (i.k ? ` (직선 ${i.k}km)` : '')) + dd('걸리는 점', i.x) + dd('후기 점수', i.p + ' (じゃらん)')}</dl></details>` : ''; };
 const place = (inDay, pre) => ([s, ko, jp, note, y, t, path, jl]) =>
-  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${st(s)} <a href="${jl ? jalan(jl) : agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}${book(jl, path, jp, inDay)}</div>${more(jl)}</div>`;
+  `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><span>${box('ryo', ko)}${st(s)} <a href="${jl ? jalan(jl) : agoda(path, jp, inDay)}" target="_blank"><b>${ko}</b></a>${tags(t)}</span><span style="display:flex">${price(y)}${xBtn(pre + ko)}</span></div><div class="sub">${note}${book(jl, path, jp, inDay)}</div>${more(jl)}</div>`;
 
 // [요일, 날짜, 제목, [[별, 할 일, 태그]], 잠자는 곳]
 const days = [
@@ -502,7 +519,8 @@ const food = [
 // ---------- 빼기 / 다시 넣기 ----------
 // 처음부터 빠져 있는 것 (관광객용). 바꾼 것만 S.x에 {id: true/false}로 기록
 const DEF_OFF = new Set(['d:캐널시티 구경 + 분수쇼 (관광객용 오래된 쇼핑몰)', 'd:나카스 야타이 포장마차 (관광객 가격)', 'f:이치란 본점', 'f:원조 멘타이쥬', 'f:하나모코시', 'f:토리덴', 'f:칸테키']);
-let S = { x: {}, rate: 820, plan: 'A', pick: '' };   // plan A/B = 출발일, pick = 고른 하카타 숙소 이름
+let S = { x: {}, rate: 820, plan: 'A', pick: '', ryo: BOOKED, eat: [] };   // plan A/B = 출발일, pick = 고른 하카타 숙소 이름, ryo = 고른 료칸, eat = 체크한 먹을 곳('f:이름')·디저트('s:이름')
+const box = (k, v) => `<input type="checkbox" class="eat" data-k="${k}" data-v="${encodeURIComponent(v)}"${(k === 'eat' ? S.eat.includes(v) : S[k] === v) ? ' checked' : ''} aria-label="고르기">`;
 const isOn = id => id in S.x ? !!S.x[id] : !DEF_OFF.has(id);
 const xBtn = id => `<button class="x" data-off="${encodeURIComponent(id)}" title="빼기" aria-label="빼기">×</button>`;
 
@@ -511,7 +529,7 @@ function render() {
   const keep = (list, id, where, label) => list.filter(it => isOn(id(it)) || (offs.push([id(it), where, label(it)]), false));
   const P = PLAN[S.plan];
   $('ttl').textContent = P.ttl; $('when').textContent = P.when; $('fly').innerHTML = P.fly; $('stay').innerHTML = P.stay;
-  $('hsub').innerHTML = P.hsub + ' · 세금·수수료 포함, 1.1 확인 · 숙박세 1인 1박 200엔은 현지에서 · <span class="ab">에어비앤비</span>는 방이 넓고(23~26㎡) 세탁기·주방이 있지만 대부분 예약 후 24시간만 무료 취소(1.16 전 취소는 일부 환불) · <b>줄이나 점을 누르면 그 숙소로 골라지고</b> 사이트별 가격이 펼쳐져요';
+  $('hsub').innerHTML = P.hsub + ' · 세금·수수료 포함, 1.1 확인 · 숙박세 1인 1박 200엔은 현지에서 · <span class="ab">에어비앤비</span>는 세탁기·주방이 있지만 대부분 예약 후 24시간만 무료 취소(1.16 전 취소는 일부 환불) · 시내 바깥 동네는 더 싸고 지하철·전철로 3~10분(지도 가장자리 점선 = 지도 밖, 그 방향으로 나카스에서 2.7~4km) · <b>☐ 체크 = 이 숙소로 고르기</b> · 줄이나 점을 누르면 사이트별 가격이 펼쳐져요';
   document.querySelectorAll('#plan button').forEach(b => b.classList.toggle('on', b.dataset.plan === S.plan));
   renderHotels();
   renderSweets();
@@ -527,7 +545,7 @@ function render() {
     return on.length ? `
     <details data-cat="${cat}"${open.has(cat) ? ' open' : ''}><summary><b class="serif">${cat}</b><span class="sub">${sum} · ${on.length}곳</span></summary>
     ${on.map(([s, ko, jp, area, score, note, y, t]) => `
-      <div class="shop"><div class="top"><span>${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${score ? `<span class="score">${score}</span>` : ''}${tags(t)}</span><span style="display:flex">${price(y)}${xBtn('f:' + ko)}</span></div>
+      <div class="shop"><div class="top"><span>${box('eat', 'f:' + ko)}${st(s)} <a href="${map(jp)}" target="_blank"><b>${ko}</b></a>${score ? `<span class="score">${score}</span>` : ''}${tags(t)}</span><span style="display:flex">${price(y)}${xBtn('f:' + ko)}</span></div>
       <div class="sub">${area} · ${note}<span class="jp">${jp}</span></div></div>`).join('')}
     </details>` : '';
   }).join('');
@@ -551,10 +569,10 @@ function update() {
   const r = S.rate, P = PLAN[S.plan];
   R = r;
   document.querySelectorAll('.krw').forEach(e => e.textContent = krw(e.dataset.y));
-  const L = hlist(), pk = L.find(o => o.h[0] === S.pick), ok = L.filter(o => o.sum <= P.budget);
+  const L = hlist(), pk = L.find(o => o.h[0] === S.pick), ok = L.filter(o => o.sum <= P.budget), ry = ryoPick();
   const man = y => Math.round(y / 2 * r / 100 / 10000), yr = v => Math.round(v * r / 950);
   const hs = pk ? [pk.sum, pk.sum] : [ok[0].sum, ok[ok.length - 1].sum];
-  const rows = [['항공', 27, 37], [`숙소 ${P.n}박` + (pk ? ` · ${pk.h[0]}` : ''), ...hs.map(man)], ['료칸 1박', man(RYO), man(RYO)],
+  const rows = [['항공', 27, 37], [`숙소 ${P.n}박` + (pk ? ` · ${pk.h[0]}` : ''), ...hs.map(man)], ['료칸 1박' + (ry ? ' · ' + ry[0] : ''), ...(ry ? [man(ry[1]), man(ry[1])] : [0, 0])],
     ['식비', yr(P.food), yr(P.food)], ['교통·체험', yr(P.move), yr(P.move)], ['기타', 3, 3]];
   const lo = rows.reduce((s, c) => s + c[1], 0), hi = rows.reduce((s, c) => s + c[2], 0);
   $('cost').innerHTML = rows.map(([k, a, b]) =>
@@ -562,11 +580,42 @@ function update() {
     `<div class="total"><span>1인 합계 <span class="sub">(쇼핑 제외)</span></span><span class="big serif">${lo}~${hi}만원</span></div>
      <div class="sub" style="text-align:right">2인 약 ${lo * 2}~${hi * 2}만원 · 100엔=${r}원 기준${pk ? '' : ' · 숙소를 고르면 숙소 칸이 정확해져요'}</div>`;
   // 아래 토스트: 숙소 총액(하카타 숙소 + 료칸, 2인) — 스크롤해도 보임
-  const yen = n => n.toLocaleString('ko-KR') + '엔', won = y => (y * r / 100 / 10000).toFixed(1) + '만원';
-  $('toast').innerHTML = pk
-    ? `<div class="m">${P.ttl.slice(5)} · 숙소 ${pk.h[0]} ${yen(pk.sum)} + 료칸 ${yen(RYO)}</div><div>숙소 총액 <b>${yen(pk.sum + RYO)}</b> ≈ ${won(pk.sum + RYO)} (2인) · 여행 전체 2인 ${lo * 2}~${hi * 2}만원</div>`
-    : `<div class="m">${P.ttl.slice(5)} · 숙소를 아직 안 골랐어요 (숙소 표에서 줄을 누르기)</div><div>료칸 ${yen(RYO)} + 하카타 숙소 ${P.n}박 ${yen(hs[0])}~ · 여행 전체 2인 <b>${lo * 2}~${hi * 2}만원</b></div>`;
+  const won = y => (y * r / 100 / 10000).toFixed(1) + '만원';
+  $('toast').innerHTML = `총합계 (2인, 쇼핑 제외) <b>${lo * 2}~${hi * 2}만원</b>${pk && ry ? '' : ' <span class="m">· 숙소' + (pk ? '' : ' ☐') + (ry ? '' : ' 료칸 ☐') + ' 고르면 정확해져요</span>'}<a href="#final">최종안 ↓</a>`;
+  renderFinal(pk, ry, lo, hi, won);
 }
+const yen = n => n.toLocaleString('ko-KR') + '엔';
+// 예약 링크: 에어비앤비·じゃらん은 날짜까지, 아고다·트립은 검색
+const bookUrl = (h, site, a, b) => site === 'b' ? abUrl(h, a, b) : site === 'j' ? jlUrl(h[9], a, b - a) : gq(h[1] + (site === 'a' ? ' agoda' : ' trip.com'));
+// 최종안: 출발일 + 고른 숙소 + 일정(뺀 것 제외) + 체크한 먹을 곳·디저트 + 비용
+function renderFinal(pk, ry, lo, hi, won) {
+  const P = PLAN[S.plan], A = S.plan === 'A';
+  const hot = (d, o, a, b) => pk
+    ? `<li><b>${d}</b> ${pk.h[0]}${isAb(pk.h) ? '<span class="ab">에어비앤비</span>' : ''} · ${yen(o[1])} · <a href="${bookUrl(pk.h, o[0], a, b)}" target="_blank">${SITE[o[0]]} 예약</a></li>`
+    : `<li><b>${d}</b> <span class="sub">하카타 숙소를 아직 안 골랐어요 → 숙소 표에서 줄 누르기</span></li>`;
+  const stays = (A ? hot('1.21 목', pk && pk.th, 21, 22) : '') + `<li><b>1.22 금</b> ${!ry ? '<span class="sub">료칸을 안 골랐어요 → 료칸 칸에서 ☐ 체크</span>' : ry[0] === BOOKED ? `유후인 ${BOOKED} ✅ 예약 완료 · ${yen(ry[1])} 현장 결제` : `유후인 ${ry[0]} · ${yen(ry[1])} · <a href="${jalan(ry[2])}" target="_blank">じゃらん 예약</a> <span class="sub">(${BOOKED} 예약은 따로 취소, 1.14까지 무료)</span>`}</li>` + hot('1.23~25', pk && pk.sa, 23, 25);
+  const fe = food.flatMap(([cat, , list]) => list.filter(f => S.eat.includes('f:' + f[1]) && isOn('f:' + f[1])).map(f => [cat, f]));
+  const se = SWS.filter(({ s }) => S.eat.includes('s:' + s[0]));
+  const ck = (ok, t) => `<span style="margin-right:10px">${ok ? '✅' : '⬜'} ${t}</span>`;
+  $('fin').innerHTML = `<div class="card">${ck(1, P.ttl.slice(5) + ' (' + P.when.split(' · ')[0] + ')')}${ck(pk, '숙소')}${ck(ry, '료칸')}${ck(fe.length, '먹을 곳 ' + fe.length)}${ck(se.length, '디저트 ' + se.length)}</div>
+    <div class="card"><h4 class="serif">✈️ 항공</h4><div class="sub">${P.fly}</div></div>
+    <div class="card"><h4 class="serif">🏨 숙소</h4><ul>${stays}</ul></div>
+    <div class="card"><h4 class="serif">🗓 일정</h4>${(A ? days : daysB).map(([w, d, title, items, stay]) =>
+      `<div style="margin-top:8px"><b>${d} ${w}</b> ${title}<div class="sub">${items.filter(it => isOn('d:' + it[1])).map(it => it[1]).join(' → ')}${stay ? ' · 잠: ' + stay : ''}</div></div>`).join('')}</div>
+    <div class="card"><h4 class="serif">🍜 먹을 곳</h4>${fe.length ? `<ul>${fe.map(([cat, [, ko, jp, area, , , y]]) =>
+      `<li><span class="sub">${cat}</span> <a href="${map(jp)}" target="_blank"><b>${ko}</b></a> <span class="sub">· ${area} · ${y}</span></li>`).join('')}</ul>` : '<div class="sub">먹거리 칸에서 ☐를 체크하면 여기에 모여요</div>'}</div>
+    <div class="card"><h4 class="serif">🍰 디저트</h4>${se.length ? `<ul>${se.map(({ s: [ko, q, where, , hrs] }) =>
+      `<li><a href="${map(q)}" target="_blank"><b>${ko}</b></a> <span class="sub">· ${where} · ${hrs}</span></li>`).join('')}</ul>` : '<div class="sub">디저트 칸에서 ☐를 체크하면 여기에 모여요</div>'}</div>
+    <div class="card"><h4 class="serif">💴 비용</h4>${pk && ry ? `숙소 총액 <b>${yen(pk.sum + ry[1])}</b> ≈ ${won(pk.sum + ry[1])} (2인, 하카타 ${P.n}박 + 료칸) · ` : ''}여행 전체 1인 <b>${lo}~${hi}만원</b> · 2인 ${lo * 2}~${hi * 2}만원 <span class="sub">(쇼핑 제외)</span></div>`;
+}
+document.addEventListener('change', e => {
+  const c = e.target.closest('.eat');
+  if (!c) return;
+  const k = c.dataset.k, v = decodeURIComponent(c.dataset.v);
+  if (k === 'eat') S.eat = S.eat.filter(x => x !== v).concat(c.checked ? [v] : []);
+  else S[k] = c.checked ? v : '';               // 숙소·료칸은 하나만: 다른 칸은 다시 그리면서 풀림
+  render(); push();
+});
 rateEl.addEventListener('input', () => { if (+rateEl.value > 0) { S.rate = +rateEl.value; update(); push(); } });
 
 // ---------- ☁️ 함께 보기: 뺀 것·환율을 Supabase에 저장 (여행 노트와 같은 서버, 칸 이름 fukuoka-2027) ----------
@@ -585,7 +634,9 @@ function applyState(d) {
   if (!d || typeof d !== 'object') return;
   const x = {};
   if (d.x && typeof d.x === 'object') for (const [k, v] of Object.entries(d.x)) if (k.length < 120 && typeof v === 'boolean') x[k] = v;
-  S = { x, rate: +d.rate > 0 && +d.rate < 100000 ? +d.rate : 820, plan: d.plan === 'B' ? 'B' : 'A', pick: HT.some(h => h[0] === d.pick) ? d.pick : '' };
+  S = { x, rate: +d.rate > 0 && +d.rate < 100000 ? +d.rate : 820, plan: d.plan === 'B' ? 'B' : 'A', pick: HT.some(h => h[0] === d.pick) ? d.pick : '',
+    ryo: d.ryo === '' || ryokan.some(r => r[1] === d.ryo) ? d.ryo : BOOKED,
+    eat: Array.isArray(d.eat) ? d.eat.filter(v => typeof v === 'string' && v.length < 120).slice(0, 300) : [] };
   if (document.activeElement !== rateEl) rateEl.value = S.rate;
   render();
 }
