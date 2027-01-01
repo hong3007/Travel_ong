@@ -30,7 +30,7 @@ details.sec{margin-top:34px}
 .st{color:var(--red);letter-spacing:1px;font-size:13px;white-space:nowrap}
 .st.lo{color:var(--mute)}
 .tag{display:inline-block;font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 5px;margin-left:4px;vertical-align:1px}
-.tag.r{color:var(--red)} .tag.b{color:var(--ink);background:#e9edf5;border-color:#e9edf5}
+.tag.r{color:var(--red)} .tag.m{color:var(--mute)} .tag.b{color:var(--ink);background:#e9edf5;border-color:#e9edf5}
 .sub{color:var(--mute);font-size:13px}
 .pick{border-left:4px solid var(--red)}
 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
@@ -108,6 +108,14 @@ main{padding-bottom:110px}
 .plan button span{display:block;font-size:11px;opacity:.75}
 #toast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(640px,calc(100% - 16px));background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.28);z-index:9}
 #toast b{font-size:15px}
+.hmap{position:sticky;top:4px;z-index:2}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.7)}100%{transform:scale(1)}}
+.hmap .pk{animation:pop .7s ease-out;transform-box:fill-box;transform-origin:center}
+details.grp{margin:14px 0 6px}
+details.grp>summary,.day summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px}
+details.grp>summary{padding:6px 0;border-bottom:1px dashed var(--line);font-size:16px}
+details.grp>summary::after,.day summary::after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .2s}
+details.grp:not([open])>summary::after,.day details:not([open])>summary::after{transform:rotate(-90deg)}
 .fsc{font-size:17px;color:var(--red);margin-left:6px}#toast .m{opacity:.75;font-size:12px}
 .eat{width:18px;height:18px;accent-color:var(--red);margin:0 6px 0 0;vertical-align:-3px;cursor:pointer}
 #fin ul{margin:4px 0 0;padding:0;list-style:none}#fin li{padding:3px 0;border-bottom:1px solid #efe8da}#fin li:last-child{border-bottom:0}
@@ -150,11 +158,15 @@ main{padding-bottom:110px}
 <details class="sec" open data-sec="숙소">
   <summary class="sh"><b class="serif">숙소</b><i>宿</i></summary>
   <div class="card" id="stay"></div>
-  <p class="sub" style="margin:14px 0 6px" id="hsub"></p>
+  <details class="grp" open data-sec="하카타 숙소"><summary><b class="serif">하카타 숙소</b><span class="sub">지도 · 가격표</span></summary>
+  <p class="sub" style="margin:8px 0 6px" id="hsub"></p>
   <div id="hotels"></div>
+  </details>
   <div class="card"><b>✅ 1.22(금) 코토노 카신 예약 완료</b><div class="sub">온천 바위탕 딸린 별채 · 배부른 플랜(まんぷく): 와규 철판구이 + 돼지 샤부샤부, 저녁·아침 식당 · <b>47,900엔 현장 결제</b> + 입탕세 1인 250엔 · 체크인 16시 예정(저녁 포함이라 18시까지) · 1.14까지 무료 취소 · 수건 1인 1장뿐이라 챙겨 가기</div></div>
-  <p class="sub" style="margin:14px 0 6px">아래는 비교했던 후보 · 유후인 료칸 · 1.22(금) <b>2인 1실 저녁+아침 포함</b> 합계 · じゃらん 실제 가격(12.30 확인) · 이름 누르면 じゃらん 예약 화면 · 입탕세 1인 150~250엔은 현지에서 · 1.22 만실: 리카·소안 코스모스·와잔호·호타루·키라라·하나무라 · 예산 초과: 하나요시·겟토안·와라비노·호테이야·타 리큐</p>
+  <details class="grp" open data-sec="료칸 후보"><summary><b class="serif">유후인 료칸 후보</b><span class="sub">비교했던 곳 · ☐로 바꿔 보기</span></summary>
+  <p class="sub" style="margin:8px 0 6px">아래는 비교했던 후보 · 유후인 료칸 · 1.22(금) <b>2인 1실 저녁+아침 포함</b> 합계 · じゃらん 실제 가격(12.30 확인) · 이름 누르면 じゃらん 예약 화면 · 입탕세 1인 150~250엔은 현지에서 · 1.22 만실: 리카·소안 코스모스·와잔호·호타루·키라라·하나무라 · 예산 초과: 하나요시·겟토안·와라비노·호테이야·타 리큐</p>
   <div id="ryokan"></div>
+  </details>
 </details>
 
 <details class="sec" open data-sec="일정">
@@ -198,7 +210,7 @@ main{padding-bottom:110px}
 <script>
 const st = n => `<span class="st${n < 4 ? ' lo' : ''}">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;
 const map = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const tags = (t = '') => t.split(' ').filter(Boolean).map(x => `<span class="tag ${x === '백명점' ? 'b' : 'r'}">${x}</span>`).join('');
+const tags = (t = '') => t.split(' ').filter(Boolean).map(x => `<span class="tag ${x === '백명점' ? 'b' : x === '싱글2개' ? 'm' : 'r'}">${x === '싱글2개' ? '싱글 2개' : x}</span>`).join('');
 const $ = id => document.getElementById(id);
 
 // 엔 → 원: 가격 글자 안의 금액(엔·~ 앞 숫자)만 환율로 바꾼다 ("2,000~3,000엔" → "19,000~28,500원")
@@ -241,6 +253,17 @@ const HT = [
   ['오호리 하우스', 'Ohori House · 오호리 공원 근처', 33.59365, 130.37734, '오호리 공원 바로 옆 · 역 걸어서 5~7분(후기) · 텐진까지 지하철 5분쯤 · 나카스에서 2.7km', '더블', '에어비앤비 4.82 (144)', {}, { b: 28552 }, 'ab1454897543285998433', '예약 후 24시간만 무료 취소 · 조용한 주택가'],
   ['벳푸역 퀸룸', '후쿠오카 나나쿠마선 벳푸역 도보 3분', 33.5739, 130.371, '지하철 벳푸역 3분 · 텐진까지 10분쯤 · 나카스에서 4.0km', '퀸 침대', '에어비앤비 4.77 (35)', {}, { b: 28092 }, 'ab1563550618335149116', '체크인 전·후 짐 보관 안 됨 · 예약 후 24시간만 무료 취소'],
   ['히라오 더블룸', '니시테츠 히라오역 도보 3분', 33.5704, 130.3994, '니시테츠 히라오역 3분 · 텐진까지 전철 3분 · 나카스에서 2.7km', '더블 + 슈퍼싱글', '에어비앤비 5.0 (후기 5개뿐)', {}, { b: 30256 }, 'ab1791165330128862973', '1.18까지 무료 취소'],
+  // 다시 조사(2027-01-01): 하카타역 동쪽 추가 + 싱글 2개 방도 넣고 표시만(태그 '싱글2개'). 역 걸어서 10분 안팎, 바닥 매트리스·싱글 3개·침대 종류 불명은 뺌
+  ['하카타역 5분 아파트호텔', '하카타역 서쪽 출구 도보 5분 아파트 호텔', 33.58511, 130.42068, '하카타역 걸어서 5분', '더블', '에어비앤비 4.66 (241)', {}, { b: 31800 }, 'ab698897718085574315', '예약 후 24시간만 무료 취소 · 청소는 3박 이상만'],
+  ['코코 후쿠오카 치요', '코코 후쿠오카 치요 · 치요켄초구치역 5분', 33.5996, 130.4167, '지하철 치요켄초구치역 5분 · 나카스카와바타까지 2정거장', '더블 · 좁은 편', '에어비앤비 4.59 (428)', { b: 9000 }, { b: 32850 }, 'ab34987113', '예약 후 24시간만 무료 취소'],
+  ['하카타항 P21', 'P)博多港徒歩 · 역 도보 10분', 33.6025, 130.4067, '고후쿠마치역 걸어서 10분 · 하카타항 쪽', '더블 2개 · 20㎡', '에어비앤비 4.71 (124)', { b: 10360 }, { b: 31520 }, 'ab1659313052263141563', '예약 후 24시간만 무료 취소'],
+  ['요시즈카 F13', 'F13) 하카타 요시즈카 · JR 요시즈카역 도보 10분', 33.601, 130.4263, 'JR 요시즈카역 걸어서 10분 · 하카타역까지 JR 1정거장', '더블 + 접이식 더블 매트리스', '에어비앤비 4.61 (23)', { b: 7910 }, { b: 31820 }, 'ab1590353687761718340', '예약 후 24시간만 무료 취소'],
+  ['공항 근처 S 목조 아파트', 'S) 福岡空港徒歩圏', 33.6002, 130.4508, '후쿠오카 공항역 걸어서 10분 · 하카타역까지 지하철 2정거장 · 나카스에서 4.1km', '더블 2개 · 20㎡ · 오래된 목조', '에어비앤비 4.58 (155)', { b: 9660 }, { b: 28320 }, 'ab1529437503125271302', '예약 후 24시간만 무료 취소'],
+  ['롯폰마츠 곡1-102', '곡1-102 · 지하철역 도보 7분', 33.5747, 130.38, '지하철역(롯폰마츠 쪽) 걸어서 7분 · 텐진까지 10분쯤 · 나카스에서 3.3km', '싱글 2개', '에어비앤비 4.66 (77)', {}, { b: 25560 }, 'ab13397013', '1.18까지 무료 취소 · 같은 건물에 비슷한 방 여러 개', '싱글2개'],
+  ['토리카이 303', '토리카이 303호 · 롯폰마츠역 도보 10분(650m)', 33.579, 130.3719, '롯폰마츠역 걸어서 10분(650m) · 나카스에서 3.7km', '싱글 2개 · 20㎡', '에어비앤비 4.50 (26)', {}, { b: 22845 }, 'ab1142255692618110602', '1.18까지 무료 취소', '싱글2개'],
+  ['하카타역 11분 트윈', '[하카타역 도보 11분] 850m', 33.58294, 130.41817, '하카타역 걸어서 11분(850m)', '싱글 2개(폭 100cm)', '에어비앤비 4.54 (399)', {}, { b: 30289 }, 'ab17500285', '예약 후 24시간만 무료 취소', '싱글2개'],
+  ['쓰시마코지 트윈', '텐진·나카스 지역 · 나카스카와바타역 도보 10분', 33.59984, 130.40307, '나카스카와바타역 걸어서 10분', '싱글 2개 · 아주 작음(침대 높이 다름)', '에어비앤비 4.58 (53)', {}, { b: 32461 }, 'ab1194717917312307087', '1.18까지 무료 취소 · 세탁·건조기', '싱글2개'],
+  ['라포르트 에어포트 마에', '라포르트 에어포트 마에 · 공항 도보 10분', 33.5979, 130.4529, '후쿠오카 공항 걸어서 10분 · 하카타역까지 지하철 2정거장 · 나카스에서 4.3km', '싱글 2개', '에어비앤비 4.57 (35)', {}, { b: 30994 }, 'ab663979094048350012', '1.22까지 무료 취소', '싱글2개'],
 ];
 const SITE = { j: 'じゃらん', a: '아고다', t: '트립', b: '에어비앤비' };
 const low = o => Object.entries(o).reduce((b, e) => !b || e[1] < b[1] ? e : b, null);   // [사이트, 가격], 빈방 없으면 null
@@ -251,7 +274,7 @@ const PLAN = {
   A: { ttl: '후쿠오카 4박 5일', when: '2027. 1. 21 (목) — 1. 25 (월) · 2인 · 첫 일본 여행', n: 3, budget: 54900, food: 30, move: 18,
     fly: '약 1시간 20분 · 1.21(목) 오전 출발 / 1.25(월) 저녁 출발 · 위탁수하물 포함 확인 · 1인 왕복 약 27~37만원',
     stay: '<b>1.21</b> 하카타 숙소 → <b>1.22</b> 유후인 코토노 카신 ✅ → <b>1.23~24</b> 하카타 숙소<div class="sub">같은 호텔로 잡고 유후인엔 작은 가방만, 큰 짐은 호텔에 맡기기. 에어비앤비는 1.22에 방을 비워야 하고 짐을 못 맡기는 곳이 많아요.</div>',
-    hsub: '하카타·텐진 숙소 · <b>2인 1실 3박</b> = 1.21(목) 1박 + 1.23~25(토~월) 2박 · 날짜별 최저가 합계 · 두 번 따로 예약하니 사이트를 섞어도 돼요 · 에어비앤비는 1.21에도 빈방이 있는 4곳만' },
+    hsub: '하카타·텐진 숙소 · <b>2인 1실 3박</b> = 1.21(목) 1박 + 1.23~25(토~월) 2박 · 날짜별 최저가 합계 · 두 번 따로 예약하니 사이트를 섞어도 돼요 · 에어비앤비는 1.21에도 빈방이 있는 곳만' },
   B: { ttl: '후쿠오카 3박 4일', when: '2027. 1. 22 (금) — 1. 25 (월) · 2인 · 첫 일본 여행', n: 2, budget: 36600, food: 24, move: 17,
     fly: '약 1시간 20분 · 1.22(금) <b>아침 일찍</b> 출발 → 공항 국제선 터미널에서 유후인 직행 버스(ゆふいん号) 9:08→10:59 또는 11:38→13:17 · 1.25(월) 저녁 출발 · 1인 왕복 약 27~37만원 (금요일 출발 값은 따로 확인)',
     stay: '<b>1.22</b> 공항에서 바로 유후인 코토노 카신 ✅ → <b>1.23~24</b> 하카타 숙소<div class="sub">첫날 호텔이 없어서 캐리어도 유후인까지 같이 가요(버스 짐칸). 짐은 작게.</div>',
@@ -284,7 +307,7 @@ function renderHotels() {
     ${ST.map(([n, la, lo, dx, dy, an = 'start']) => `<rect x="${PX(lo) - 4}" y="${PY(la) - 4}" width="8" height="8" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><text x="${PX(lo) + dx}" y="${PY(la) + dy}" text-anchor="${an}" font-size="12" font-weight="700" fill="#1d2b4f">${n}</text>`).join('')}
     ${HTS.map((o, i) => { const on = i === pkI, x0 = PX(o.h[3]), y0 = PY(o.h[2]), x = Math.max(14, Math.min(526, x0)), y = Math.max(34, Math.min(376, y0)), far = x !== x0 || y !== y0;   // 지도 밖은 가장자리에 점선으로
       const c = on ? '#e0482d' : o.sum > BUDGET ? '#8a8170' : '#1d2b4f', ab = isAb(o.h) && !on;
-      return `<g data-h="${i}"><circle cx="${x}" cy="${y}" r="${on ? 15 : 12}" fill="${ab ? '#fff' : c}" stroke="${ab ? c : '#fff'}" stroke-width="${ab ? 3 : 2}"${far ? ' stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ab ? c : '#fff'}">${i + 1}</text>${on ? `<text x="${x}" y="${y - 20}" text-anchor="${x < 120 ? 'start' : x > 420 ? 'end' : 'middle'}" font-size="13" font-weight="700" fill="#e0482d" stroke="#fffdf8" stroke-width="4" paint-order="stroke">${o.h[0]}</text>` : ''}</g>`; }).join('')}
+      return `<g data-h="${i}"${on && lastPk !== null && lastPk !== S.pick ? ' class="pk"' : ''}>${i === hSel && !on ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e0482d" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${on ? 15 : 12}" fill="${ab ? '#fff' : c}" stroke="${ab ? c : '#fff'}" stroke-width="${ab ? 3 : 2}"${far ? ' stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ab ? c : '#fff'}">${i + 1}</text>${on ? `<text x="${x}" y="${y - 20}" text-anchor="${x < 120 ? 'start' : x > 420 ? 'end' : 'middle'}" font-size="13" font-weight="700" fill="#e0482d" stroke="#fffdf8" stroke-width="4" paint-order="stroke">${o.h[0]}</text>` : ''}</g>`; }).join('')}
   </svg>`;
   const cell = (o, k) => { const v = o[k], m = low(o)[1]; return `<td${v === m ? ' class="lo"' : ''}>${v ? v.toLocaleString('ko-KR') : '-'}</td>`; };
   const rows = HTS.map((o, i) => { const [ko, jp, , , where, room, rate, th, sa, jl, note, tag] = o.h;
@@ -299,6 +322,7 @@ function renderHotels() {
       <div class="sub">${note ? note + ' · ' : ''}예약 ${links}</div></td></tr>`;
     return line + `<tr data-h="${i}" class="${i === pkI || i === hSel ? 'on' : ''}${o.sum > BUDGET ? ' over' : ''}"><td><b class="pin">${i + 1}</b></td><td>${box('pick', ko)}<b>${ko}</b>${isAb(o.h) ? '<span class="ab">에어비앤비</span>' : ''}${tags(tag)}<div class="sub">${where}</div></td>
       <td>${price(o.sum.toLocaleString('ko-KR') + '엔')}<div class="sub" style="text-align:right">${A && o.th[0] !== o.sa[0] ? SITE[o.th[0]] + '+' : ''}${SITE[o.sa[0]]}</div></td></tr>` + det; }).join('');
+  lastPk = S.pick;
   $('hotels').innerHTML = map + `<table class="ht"><tr><th></th><th>숙소 · 위치</th><th style="text-align:right">${P.n}박 최저</th></tr>${rows}</table>`;
 }
 document.addEventListener('click', e => {
@@ -307,6 +331,7 @@ document.addEventListener('click', e => {
   const name = hlist()[+b.dataset.h].h[0];
   hOpen = hOpen === name ? '' : name;
   renderHotels();
+  if (b.tagName === 'g' && hOpen) $('hotels').querySelector(`tr[data-h="${b.dataset.h}"]`).scrollIntoView({ block: 'center', behavior: 'smooth' });
 });
 // 빵·디저트 (2027-01-01 수집) [한글, 구글맵 검색어, 위치, 특징, 영업·휴무, 타베로그, 리뷰 수, 구글, 리뷰 수, 한국 블로그 언급 글 수, 백명점, 타베로그 주소, 일본 주소, 1인 예산 엔(타베로그 낮→저녁)]
 const SW = [
@@ -345,7 +370,8 @@ const clip = v => Math.max(0, Math.min(100, v));
 const swScore = s => Math.round(0.45 * clip((s[5] - 3) / 0.8 * 100) + 0.25 * clip((s[7] - 3.5) * 100) + 0.30 * s[9] / KMAX * 100 + (s[10] ? 5 : 0));
 const SWS = SW.map(s => ({ s, p: swScore(s) })).sort((a, b) => b.p - a.p);
 const AREA = { 쿠시다신사앞역: '기온', 나카스카와바타역: '나카스', 야쿠인오도리역: '야쿠인', 텐진미나미역: '텐진', 오호리코엔역: '오호리', 고후쿠마치역: '고후쿠마치', 기온역: '기온', 롯폰마츠역: '롯폰마츠', 와타나베도리역: '텐진' };
-let dSel = -1, hOpen = '';   // 펼친 줄 (이 기기에서만)
+let dSel = -1, hOpen = '', lastPk = null;   // 펼친 줄 (이 기기에서만), 지난번 고른 숙소(핀 튀기기용)
+const shut = new Set(JSON.parse(localStorage.getItem('fkShut') || '[]'));   // 접어 둔 칸
 function renderSweets() {
   $('sweets').innerHTML = `<table class="ht"><tr><th></th><th>가게 · 특징</th><th style="text-align:right">점수</th></tr>${SWS.map(({ s, p }, i) => {
     const [ko, q, where, feat, hrs, T, Tn, G, Gn, K, hy, tb, addr] = s;
@@ -592,16 +618,16 @@ function render() {
   const keep = (list, id, where, label) => list.filter(it => isOn(id(it)) || (offs.push([id(it), where, label(it)]), false));
   const P = PLAN[S.plan];
   $('ttl').textContent = P.ttl; $('when').textContent = P.when; $('fly').innerHTML = P.fly; $('stay').innerHTML = P.stay;
-  $('hsub').innerHTML = P.hsub + ' · 세금·수수료 포함, 1.1 확인 · 숙박세 1인 1박 200엔은 현지에서 · <span class="ab">에어비앤비</span>는 세탁기·주방이 있지만 대부분 예약 후 24시간만 무료 취소(1.16 전 취소는 일부 환불) · 시내 바깥 동네는 더 싸고 지하철·전철로 3~10분(지도 가장자리 점선 = 지도 밖, 그 방향으로 나카스에서 2.7~4km) · <b>☐ 체크 = 이 숙소로 고르기</b> · 줄이나 점을 누르면 사이트별 가격이 펼쳐져요';
+  $('hsub').innerHTML = P.hsub + ' · 세금·수수료 포함, 1.1 확인 · 숙박세 1인 1박 200엔은 현지에서 · <span class="ab">에어비앤비</span>는 세탁기·주방이 있지만 대부분 예약 후 24시간만 무료 취소(1.16 전 취소는 일부 환불) · 시내 바깥 동네는 더 싸고 지하철·전철로 3~10분(지도 가장자리 점선 = 지도 밖, 그 방향으로 나카스에서 2.7~4.4km) · <span class="tag m">싱글 2개</span>는 침대 두 개짜리 방(더 싼 편) · <b>☐ 체크 = 이 숙소로 고르기</b> · 줄이나 점을 누르면 사이트별 가격이 펼쳐져요';
   document.querySelectorAll('#plan button').forEach(b => b.classList.toggle('on', b.dataset.plan === S.plan));
   renderHotels();
   renderSweets();
   $('ryokan').innerHTML = keep(ryokan, h => 'r:' + h[1], '료칸', h => h[1]).map(place('2027-01-22', 'r:')).join('');
   $('days').innerHTML = (S.plan === 'B' ? daysB : days).map(([w, d, title, items, stay], i) => `
     <div class="day"><div class="no serif"><b>${i + 1}</b><span>${d} ${w}</span></div>
-    <div class="body"><h3 class="serif">${title}</h3><ul>${keep(items, it => 'd:' + it[1], (i + 1) + '일차', it => it[1]).map(([s, t, g]) =>
+    <div class="body"><details${shut.has('day:' + d) ? '' : ' open'} data-sec="day:${d}"><summary><h3 class="serif">${title}</h3></summary><ul>${keep(items, it => 'd:' + it[1], (i + 1) + '일차', it => it[1]).map(([s, t, g]) =>
       `<li>${s ? st(s) : '<span class="sub">·</span>'} <span class="t">${t}${tags(g)}</span>${xBtn('d:' + t)}</li>`).join('')}</ul>
-    ${stay ? `<div class="stay">잠: ${stay}</div>` : ''}</div></div>`).join('');
+    ${stay ? `<div class="stay">잠: ${stay}</div>` : ''}</details></div></div>`).join('');
   const open = new Set([...document.querySelectorAll('#food details[open]')].map(e => e.dataset.cat));
   $('food').innerHTML = food.map(([cat, sum, list]) => {
     const on = keep(list, f => 'f:' + f[1], cat, f => f[1]);
@@ -746,12 +772,13 @@ async function pull() {
 try { applyState(JSON.parse(localStorage.getItem('fkState'))); } catch {}
 rateEl.value = S.rate;
 render();
-// 큰 칸 접기: 이 기기에만 기억 (둘이 공유하지 않음)
-const shut = new Set(JSON.parse(localStorage.getItem('fkShut') || '[]'));
-document.querySelectorAll('details.sec').forEach(d => {
-  if (shut.has(d.dataset.sec)) d.open = false;
-  d.addEventListener('toggle', () => { d.open ? shut.delete(d.dataset.sec) : shut.add(d.dataset.sec); localStorage.setItem('fkShut', JSON.stringify([...shut])); });
-});
+document.querySelectorAll('details.sec, details.grp').forEach(d => { if (shut.has(d.dataset.sec)) d.open = false; });
+// 접기 바뀔 때마다 기억 (큰 칸·숙소 묶음·날짜 모두 data-sec, 이 기기에만, 둘이 공유하지 않음)
+document.addEventListener('toggle', e => {
+  const k = e.target.dataset && e.target.dataset.sec;
+  if (!k) return;
+  e.target.open ? shut.delete(k) : shut.add(k); localStorage.setItem('fkShut', JSON.stringify([...shut]));
+}, true);
 document.addEventListener('visibilitychange', pull);
 setInterval(pull, 20000);                    // ponytail: 20초마다 확인, 동시에 고치면 나중 저장이 이김
 pull();
