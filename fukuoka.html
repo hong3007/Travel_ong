@@ -152,6 +152,30 @@ details.grp:not([open])>summary::after,.day details:not([open])>summary::after{t
   </div>
 </details>
 
+<details class="sec" open data-sec="고속버스" id="bus">
+  <summary class="sh"><b class="serif">고속버스</b><i>バス</i></summary>
+  <p class="sub" style="margin:-4px 0 10px">공항·하카타 ↔ 유후인은 고속버스 '유후인호(ゆふいん号)'. <b>좌석 예약제라 표 없으면 못 탈 수 있어요.</b> 한 달 전 같은 날 아침 8시(일본 시간)부터 예약, 지금 바로 가능 · 1인 3,250엔(2인 왕복 13,000엔), 인터넷 7일 전 할인 2,880엔(좌석 한정, 일본어 사이트에만 보일 수 있음, 예약일 포함 3일 안 + 탑승 8일 전까지 카드 결제 안 하면 자동 취소) · 인터넷 예약은 바꿀 수 없고 출발 전까지 창구에서 수수료 내고 취소만</p>
+  <div class="card pick">
+    <b>예약: <a href="https://www.highwaybus.com/gp/inbound/index?lang=KO" target="_blank">하이웨이버스닷컴 한국어</a></b> <span class="sub">(서일본철도 공식 안내에 연결된 예약처)</span>
+    <div class="sub" style="margin-top:4px">노선 검색 → 출발지 <b>후쿠오카현</b> · 도착지 <b>오이타현</b> → 검색 → <b>후쿠오카~유후인선 (유후인호)</b> → 방면 고르기 → 좌석 → 승객 정보 → 카드 결제 · 인터넷이 안 되면 공항 국제선 버스 창구나 규슈 고속버스 예약센터 092-734-2727(8~19시, 일본어)</div>
+  </div>
+  <div class="card">
+    <span class="tag must">필수</span><span class="tag r">예약</span> <b>1.22 금 가는 편 · 유후인방면</b>
+    <div class="serif" style="margin:4px 0;font-size:17px;font-weight:700">후쿠오카공항 국제선 10:08 → 유후인역 앞 버스센터 11:47</div>
+    <div class="sub">08:15 도착 후 입국·짐 찾기 시간을 넉넉히 · 빨리 나오면 9:38 → 11:17 · 공항 출발 9:08 9:38 10:08 10:38 11:08 11:38 12:08 … (9:08·11:08처럼 정각 8분 차는 여러 곳 서서 20분쯤 더 걸림)</div>
+  </div>
+  <div class="card">
+    <span class="tag must">필수</span><span class="tag r">예약</span> <b>1.23 토 돌아오는 편 · 후쿠오카방면</b>
+    <div class="serif" style="margin:4px 0;font-size:17px;font-weight:700">유후인역 앞 버스센터 11:00 → 하카타 버스터미널 12:55</div>
+    <div class="sub">료칸 체크아웃 시간을 보고 고르기 · 유후인 출발 10:00(→12:07) 10:30(→12:25) 11:00(→12:55) 12:00(→14:07) · 하카타 버스터미널 = 하카타역 바로 옆</div>
+  </div>
+  <div class="card">
+    <span class="tag must">필수</span> <b>1.26 화 공항 가는 버스 (예약 없음)</b>
+    <div class="serif" style="margin:4px 0;font-size:17px;font-weight:700">하카타역 지쿠시 출구 6:50 → 공항 국제선 (15~20분)</div>
+    <div class="sub">다음 7:12 · 400엔(교통카드·카드 20엔 할인) · 고속버스 아닌 시내 직행 버스 · 놓치면 지하철 공항역(5분) + 무료 셔틀(10분) 또는 택시</div>
+  </div>
+</details>
+
 <details class="sec" open data-sec="숙소">
   <summary class="sh"><b class="serif">숙소</b><i>宿</i></summary>
   <div class="card" id="stay"></div>
@@ -273,10 +297,10 @@ const P = { ttl: '후쿠오카 4박 5일', when: '2027. 1. 22 (금) — 1. 26 (�
     fly: '<b>가는 편 1.22(금) 06:55 인천 → 08:15 후쿠오카 · 오는 편 1.26(화) 09:15 후쿠오카 → 10:45 인천</b> · 진에어 1인 왕복 약 44만원<br>공항 국제선 터미널에서 유후인 직행 버스(ゆふいん号, 좌석 예약제, 3,250엔·인터넷 7일 전 할인 2,880엔) <b>10:08 → 11:47</b> (입국이 빨리 끝나면 9:38 → 11:17) · 1.26 아침엔 하카타역 지쿠시 출구에서 국제선 직행 버스 <b>6:50</b>(다음 7:12, 400엔, 15~20분) → 7시 15분쯤 도착',
     must: `<b class="serif">꼭 해야 할 것</b> <span class="sub">빠지면 여행이 안 되는 것 · 예약은 빨리</span><ul>
       <li><span class="tag must">필수</span> <b>항공</b> 1.22 06:55 인천 → 08:15 후쿠오카 · 1.26 09:15 후쿠오카 → 10:45 인천 <span class="sub">위탁수하물 포함인지 확인</span></li>
-      <li><span class="tag must">필수</span> <b>유후인 가는 버스</b> 1.22 공항 국제선 10:08 → 유후인 11:47 <span class="sub">좌석 예약제 · 지금 예약 가능 · 인터넷 7일 전 할인 2,880엔</span></li>
+      <li><span class="tag must">필수</span> <b>유후인 가는 버스</b> 1.22 공항 국제선 10:08 → 유후인 11:47 <span class="sub">좌석 예약제 · 지금 예약 가능 · <a href="https://www.highwaybus.com/gp/inbound/index?lang=KO" target="_blank">예약</a> · <a href="#bus">자세히</a></span></li>
       <li>✅ <b>료칸</b> 1.22 코토노 카신 예약 완료 <span class="sub">1.14까지 무료 취소 · 18시까지 도착</span></li>
       <li><span class="tag must">필수</span> <b>하카타 숙소 3박</b> 1.23~26 <span class="sub">아래 숙소 표에서 ☐ 고르고 예약 · 지쿠시 출구 쪽이 마지막 날 아침 편함</span></li>
-      <li><span class="tag must">필수</span> <b>하카타 돌아오는 버스</b> 1.23 유후인 11:00 → 하카타 버스터미널 12:55 <span class="sub">좌석 예약제 · 10:30 → 12:25, 12:00 → 14:07도 있음</span></li>
+      <li><span class="tag must">필수</span> <b>하카타 돌아오는 버스</b> 1.23 유후인 11:00 → 하카타 버스터미널 12:55 <span class="sub">좌석 예약제 · 10:30 → 12:25, 12:00 → 14:07도 있음 · <a href="https://www.highwaybus.com/gp/inbound/index?lang=KO" target="_blank">예약</a> · <a href="#bus">자세히</a></span></li>
       <li><span class="tag must">필수</span> <b>공항 가는 버스</b> 1.26 하카타역 지쿠시 출구 6:50 → 국제선 <span class="sub">예약 없음 · 다음 7:12 · 놓치면 택시(15~20분)</span></li></ul>`,
     stay: '<span class="tag must">필수</span> <b>1.22</b> 공항에서 바로 유후인 코토노 카신 ✅ → <b>1.23~25</b> 하카타 숙소 3박<div class="sub">첫날 호텔이 없어서 캐리어도 유후인까지 같이 가요(버스 짐칸, 짐은 작게). 마지막 날 6:50 공항 버스가 하카타역 지쿠시 출구(동쪽)에서 떠나서 그쪽 숙소가 편해요.</div>',
     hsub: '하카타·텐진 숙소 · <b>2인 1실 3박</b> = 1.23~26(토~화) · 사이트별 최저가 · 동네 아래 ✈ = 1.26 아침 공항 버스(하카타역 지쿠시 출구)까지 · 3박 빈방 없음(1.3 확인): 후쿠오카 아티 인·슈퍼호텔 인, 에어비앤비 다카미야·히라오·하카타역 5분',
